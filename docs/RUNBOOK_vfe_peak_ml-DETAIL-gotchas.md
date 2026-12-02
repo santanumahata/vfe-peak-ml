@@ -371,8 +371,3 @@
   **Fix:** report both `(r = 0.5, δ = 1.0 ms)` and `(r = 0.1, δ = 1.0 ms)` together with their `σ_dcc`, control
   scatter, and `|roundtrip|` diagnostics, and state explicitly that `p0_window` gain reflects `A1`'s rising edge
   rather than P0-hump shape fidelity.
-- **Symptom:** in `rc_sensitivity_r_delta.png` (step 128), per-subplot x-axis labels (`"Threshold fraction r = V_th /
-  Vin(t_th) (ASSUMED)"`) collide horizontally across the four narrow panels.
-  **Cause:** each of the four `1 × 4` axes set the full 49-character string via `axis.set_xlabel(...)`.
-  **Fix:** replace the four per-axis x-labels with a single shared `figure.supxlabel(...)`
-  (`diagnostics/m17_phase2_rc.py:555`).

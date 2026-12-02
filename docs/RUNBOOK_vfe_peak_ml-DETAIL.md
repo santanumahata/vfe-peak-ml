@@ -266,8 +266,9 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   at nominal `r = 0.5, δ = 1.0 ms` ASSUMED; `r = 0.1` lowers `χ²/dof` partly via `2–4×` larger `σ_dcc`); `m17_phase2_rc.py:555`
   shared x-label fixed. Phase 3: non-monotone `shift_rescale → shift_only` fallback and capped `p0_window`; LOO
   `A1–B1` RMSE gain `76–79%` at `r = 0.5` (`68–76%` at `r = 0.1`, where `|roundtrip|` jumps `4–5×`). History,
-  conventions (+1, Google Doc updated to 6 tabs), and gotchas (+3) updated. Steps index: twenty-five files (count
-  fixed); card unchanged; oldest changelog line (2026-11-21, steps 56–58) moved to archive. Docs-only push to GitHub.
+  conventions (+1, Google Doc updated to 6 tabs), and gotchas (+2; fixed `rc_sensitivity_r_delta` x-label entry pruned)
+  updated. Steps index: twenty-five files (count fixed); card unchanged; oldest changelog line (2026-11-21, steps
+  56–58) moved to archive. Docs-only push to GitHub.
 
 ## Changelog (archive)
 
