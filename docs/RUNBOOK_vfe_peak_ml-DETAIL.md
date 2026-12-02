@@ -25,109 +25,8 @@ tester's current limits with the distribution over the production cards.
 Real data and everything derived from it stays local and git-ignored; the public repo
 carries code only.
 
-Steps 17–21 retrain on the finder's own P0 and on synthetic merged peaks, compare that
-model with today's finder and show every held-out shot of one test type in the tester GUI.
-
-Steps 22–24 prepare my own review as the label source: today's finder against an
-out-of-sample network answer on every shot, the disputed shots in the GUI ordered by the size
-of the difference, and the figure behind the candidate-peak rule the review uses.
-
-Steps 25–31 finish the review and use it: the disputes that hold no decision are found and
-answered automatically, the rest by a written rule; the answers become labels, the network is
-retrained on them and scored with the finder against the corrected reference, the shots that
-held a decision get their own GUI folder, and a note for my guide is built.
-
-Steps 32–43 study the C+D bump (P0) in front of A1: the background of a window aligned on A1's
-left edge (the switching ripple), pseudo windows with two synthetic converter humps on real
-donors, a second rule-based P0 finder (v2), the stock P0 re-run on the windows, blind eye picks
-on held-out shots, a P0 network trained on pseudo windows and fine-tuned with v2's labels,
-scores against pseudo truth and against the eye picks, a small A1–B2 network, a short note and a
-detailed report.
-
-Steps 44–55 take a pull of new runs from EOS through the existing chain: list the runs after the
-last local one and copy the incoming_A and burnin_A runs, build their dataset, run today's finder,
-the finder's P0 relabel and both networks (model a, the review-label U-Net; model b, the P0-study
-pair) on every shot, compare them landmark by landmark, pair each card's incoming_A run with its
-burnin_A run and measure the change with the tester's own point summary, and write a summary PDF
-and a detailed report.
-
-Steps 56–58 run model b inside the tester GUI on this laptop, check its answers against
-`src/predict_runs.py` on every new shot and on the GUI's own inputs, and take my four reports into one.
-
-Steps 59–62 decouple peak detection from post-detection guard flags in `lvr-tester-mlpm`, add localized
-B1/Tower-1 amplitude scaling to Card U-Net augmentation, retrain Peak Model v1.2 on `lxplus-gpu.cern.ch`
-across 432 EOS runs (`00449..00932`, holding out short and gate runs), validate blind on `00933..00936`
-and `00905`/`00882`/`00920`/`00876`, ship v1.2 into `lvr-tester-mlpm`, and build the 30-page v1.2 slide deck.
-
-Steps 63–67 build the two-part burn-in and ML peak-finding presentation (`talk/outputs/burnin_and_ml_peak_finding_santanu.pdf`,
-39 pages): ML-free Part 1 figures (stock-finder 10 V histograms and discrete-day date trend), `conf >= 0.5` filtered
-discrepancy waveforms plus a 99-panel Backup gallery, headless v1.2 Operator GUI captures on run `00729`, and a live
-CPU inference benchmark comparing Peak Model v1.2 against the stock finder.
-
-Steps 68–74 pull the Nov 23–24 EOS runs (`00937..01095`, 153 `incoming_A` + 2 `bench_check`), upgrade `lvr-tester-mlpm`
-to voltage-aware Peak Model v2.0 (`I + Vin`, 3-channel Card & P0 U-Nets, Ohm's-law-coupled pseudo windows, physics
-absent-Tower-1 & all-absent synthesis, and `conf_min = 0.50` card absence detection fixing blind `00876 LVR5A-00267`
-20/20), train and validate across 583 runs / 11,704 shots on LXPLUS Tesla T4 GPU (`LCG_110_cuda`), score all 553
-confirmed EOS runs (`00449..01095`), generate `Vin`-free pairwise relative-shift plots for Part 1 (Stock Finder, ML-free)
-and Part 2 (ML v2.0), and compile/verify the 46-page presentation `talk/outputs/burnin_and_ml_peak_finding_santanu.pdf`.
-
-Steps 75–78 diagnose the 10–12 V ramp-clipping saturation in `v2.0`'s P0 voltage channel, measure the exact RL bench
-impedance ($R_{\mathrm{eff}} = 0.433\,\Omega$, $L_{\mathrm{eff}} = 27.4\,\mu\text{H}$, $\tau = 63.3\,\mu\text{s}$,
-$R^2 = 0.993$) and quadrature ripple suppression (2–4× cleaner hump/ripple SNR in `Vin`), upgrade Stage-2 P0 U-Net to
-4-channel RL-coupled Peak Model `v2.1` (`I`, `Vin/12`, causal RL-aligned high-pass `Vin` sag, `-dVin/dt`) with R+L
-pseudo windows, retrain/export locally on RTX 4070 (`seed=1`, 16+6 epochs, exact closure 0/2,392 differ), verify dual
-blind EOS gates (`00933..00936` P0 `100% <= 0.1 ms`, `p99 0.062 ms`; `01092..01095` pass; `00876` 20/20 clean), re-score
-all 553 EOS runs, update the presentation to 47 pages (`burnin_and_ml_peak_finding_santanu.pdf`), and build the
-standalone technical report `writeup/outputs/lvr_peak_ml_v2_1_report.pdf`.
-
-Step 79 finds that the P0 fine-tune of `v2.1` drops every one-hump window, fine-tunes with them included and exports
-the candidate `v2.2-onehump`.
-
-Steps 80–85 run `v2.2-onehump` from a fresh lxplus clone of Onur's tester (my 33 changed files on top) on every shot of
-all 820 confirmed A runs on EOS and on the release-gate test sets T2–T4, T4 being the 267 new A runs of 25–27 November;
-count P01/P02 only at hump confidence ≥ 0.5 and set every burn-in number that uses them side by side without and with
-that cut; and build the 8-page report `writeup/outputs/lvr_peak_ml_v2_2_report.pdf` for Onur and Werner.
-
-Steps 86–93 move a lone pseudo label to P01, train and gate the `v2.3-lonehump` candidate, check it by eye on 60 T4
-shots and report it against the stock finder on T4. Steps 94–97 add the hump-state read-out `v2.4-merged` (P01 =
-converter C, P02 = converter D of card A, named only when both humps pass the labels' size tests, else "P01 and P02
-merged" with a review flag), export it with v2.3's weights, score it against v2.3 and trace its unflagged losses to the
-P0 network. Decided 2026-12-01: `v2.4-merged` is the candidate; v2.2 stays shipped. Step 98 makes the plot panel and
-`ml/ml_peaks.csv` show the merged hump and, on review shots, both network humps.
-
-Steps 99–102 retest a background-subtracted current as the P0 network's input: the current above the labels' fitted
-background in place of today's current above one median of the quiet stretch, or beside it as a fifth channel. Three
-inputs × seeds 1–3 are trained on the laptop (the interactive lxplus-gpu T4 ran 30–50× slower and was stopped),
-exported with the v2.4 read-out and scored against a win rule fixed before training: no input beats today's, which
-stays.
-
-Steps 103–105 diagnose the 15.0 ms P01 bump at 10–12 V (fitted background on 9 shots, RC/slip test on 14 shots, and
-clock test against A1's edge across all 2,392 T1 shots): P01 stays at a fixed scope time at every voltage including
-9 V (no ripple), so the bump is converter C and the rule labels stand. Steps 106–109 package the self-contained
-2026-12-01 study into a 12-page LaTeX report, a 16-slide Beamer talk, a private Google Doc (Tab 1 with 14 sections
-including the 15.0 ms clock-lock section and a 1% = 24-shot `Vin`-overlaid random audit, plus Tab 2 with a 10% =
-240-shot, 40-figure multi-model `Vin`-overlaid audit), and a 17-slide Google Slides deck.
-
-Steps 110–113 (2026-12-02) retrain the P0 network of today's input on all runs so far: the 466 T1 training runs plus
-the T4 runs of 25–27 Nov (runs of the T4 eye-check shots and runs with a dropped shot left out), 13,592 training
-shots in 680 runs in place of 9,312 in 466; the 117 T1 validation runs stay as they were. Today's code first gives
-back the T1 dataset, its labels and its anchors bit for bit. Three seeds trained on the laptop are scored against
-the win rule fixed before training: better on the T1 two-hump and one-hump labels, two clear eye picks worse on
-average, so the all-runs network does not win and today's network stays. The ripple-shape retest of the same day
-is not yet written up in this runbook.
-
-Steps 114–115 (2026-12-02) follow two requests of the day. Step 114 adds `background_input` `all_inputs` to the
-tester: one P0 input with every input tested so far (today's four channels, the current above the labels' fitted
-background, the ripple-shape score), with its tests; steps 116–117 train and score it. Step 115
-asks whether a hump needs a minimum rise above the lowest point between it and the other hump, relative to its
-height above the floor, after v2.4 named P02 on a nearly flat shelf (run 00491, shot 0, 9 V: dip fraction 0.036).
-Four of my 100 clear eye picks that saw two humps lie below 0.05 (lowest 0.022) and the histogram has no valley, so
-no cut drops the shelves without dropping humps I see: no dip rule, and the labels and the read-out stay.
-
-Steps 116–117 (2026-12-02) train the six-channel P0 network on the m8 T1 training runs with step 101's recipe
-(seeds 1–3, the m13 ripple reference) and score it with step 102's measures and win rule, fixed before training,
-against step 101's cr_median seeds: A −0.52, B −1.26, C +2.93 points, so it does not win and v2.4 stays the
-candidate. The same day the card was cut to the chain that rebuilds and checks v2.4 (Conventions).
+What each range of steps did, one paragraph per range, oldest first: `RUNBOOK_vfe_peak_ml-DETAIL-history.md`; new
+paragraphs go there.
 
 ## Steps
 
@@ -198,11 +97,6 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
 
 ## Changelog
 
-- 2026-11-19 — Steps 32–41 added (new detail file): P0 window background, pseudo P0 windows,
-  P0 finder v2, stock P0 on windows, eye-pick sheets, P0 networks (pseudo only, fine-tuned),
-  P0 scores, small A1–B2 network, P0 study note. Conventions: second exception to "no simulated
-  data", window alignment, P01/P02 naming, visible-apex labels, eye-pick split, unsigned steps
-  extended. Four gotchas (npz re-reads, foot of the rise, pkill, GPU after suspend).
 - 2026-11-19 — Steps 42–43 added (v2 settings study as a script, detailed P0 report); step 41 also
   runs `writeup.make_p0_report`; steps 34, 38 and 39 expectations updated after v2 got the stock
   height cap; detail file renamed `…-steps-32-43.md`. Two conventions (v2 height cap, two P0
@@ -345,6 +239,10 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   `RUNBOOK_vfe_peak_ml-DETAIL-conventions.md` and `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; this file keeps a pointer
   under each heading and drops from 93.6 KB to about 37 KB. The card's Detail line names the two files; Last updated
   set to 2026-12-02. Oldest changelog line (2026-11-16) moved to the archive. Nothing shipped; no code committed.
+- 2026-12-02 — Overview: the 18 paragraphs by step range (steps 17–21 to 116–117) moved word for word into the new
+  file `RUNBOOK_vfe_peak_ml-DETAIL-history.md`; the Overview keeps its two general paragraphs and a pointer (this file
+  37.3 KB to about 29 KB). Oldest changelog line (2026-11-19, steps 32–41) moved to the archive. Nothing shipped; no
+  code committed.
 
 ## Changelog (archive)
 
@@ -416,3 +314,8 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   decision folder, argmax read-out in scoring, TikZ for diagrams; the unanswered-peak
   convention now records its first run; review rule added to the unsigned steps. No new
   gotchas: no step failed this session.
+- 2026-11-19 — Steps 32–41 added (new detail file): P0 window background, pseudo P0 windows,
+  P0 finder v2, stock P0 on windows, eye-pick sheets, P0 networks (pseudo only, fine-tuned),
+  P0 scores, small A1–B2 network, P0 study note. Conventions: second exception to "no simulated
+  data", window alignment, P01/P02 naming, visible-apex labels, eye-pick split, unsigned steps
+  extended. Four gotchas (npz re-reads, foot of the rise, pkill, GPU after suspend).
