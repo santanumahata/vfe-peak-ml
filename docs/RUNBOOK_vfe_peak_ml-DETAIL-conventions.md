@@ -332,3 +332,18 @@
   pre-training and fine-tuning, seed 1), 95 (export with `--hump-state`) and 96 (check on T1 and the eye picks).
   Every other step keeps its command in its stage file. The card changes when the candidate does; release gates join
   it once they have run with the candidate (step 91 ran with v2.3).
+- **Ripple-shape score references and `ripple_reference_key` (2026-12-02).** Both `ripple_shape_score` (5-ch, steps
+  118–119) and `all_inputs` (6-ch, steps 114, 116–117) — listed in `peak_model.P0_INPUTS_WITH_RIPPLE_SHAPE_SCORE`
+  (`lvr_tester/ml/peak_model.py:228`) — require a per-shot `ripple_reference_key` (`"{9V,10V,11V,12V}|{before,after}"`,
+  built from `ripple_reference.json` via `ripple_shape.reference_keys(...)`, helper in
+  `diagnostics/validate_v24_hump_state.py:85`). The 8 references are fitted on m8 training windows only (410 `before` +
+  35 `after` runs; 5 trimming rounds at `chi2.ppf(0.975, 3)`, Mahalanobis distance capped at `10.0`).
+- **Private Google Doc & Slides structure and verification protocol (2026-12-02).** The private Google Doc
+  (`1B4kiszSeVJCEgZ-uVWE8j32jISC4ntREFed-50KERE8`, 5 tabs: `t.0` Tab 1 report, `t.s2z0078fs0km` Tab 2 20% 6-model
+  audit, `t.n8mufxadfja8` Tab 3 ripple-shape, `t.k72t4l728sy5` Tab 4 retests & dip rule, `t.wjw1v2x1f5mp` Tab 5 all
+  hollow-marker waveforms) and private Google Slides deck (`1ag468ZSz-IxeugVCFx4ZSWEMRLUaM4BMTuB3346MEGo`, 22 slides,
+  Appendix `slide_1796126057200485540_264` kept last as `21/21`) stay private with no sharing changes. Every Doc write
+  passes `--tab <TAB_ID>`, saves full pre/post JSON snapshots, AST-diffs untouched tabs/slides (separating signed
+  `contentUri`/`contentUrl` rotations), verifies every live number/caption/image width (`468 pt`), runs clean-text
+  audits (first-person singular, zero internal paths/scripts/forbidden tokens), and visually inspects exported PNG/PDF
+  previews.

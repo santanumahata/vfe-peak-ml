@@ -283,8 +283,9 @@
   **Fix:** train with `--seed 1 --epochs 16` pretrain + `--epochs 6` finetune (`m9_v2_1/p0_s1_e16`), where both `P01`
   (`68.02%`) and `P02` (`64.22%`, `+4.55 pp` vs `v2.0`) converge cleanly during pretraining and fine-tuning.
 - **Symptom:** PyTorch prints `[W CUDACachingAllocator] memory allocation failed ... trying to allocate 6.49 GB` on batch 1
-  of 4-channel `train-p0` on the local 8 GB RTX 4070 Laptop GPU; with the six-channel input (step 116), one such line
-  in each log: 6.49 GB in pre-training, 7.37 GB in fine-tuning.
+  of 4-channel `train-p0` on the local 8 GB RTX 4070 Laptop GPU; with the 5-channel `ripple_shape_score` (step 119)
+  and 6-channel `all_inputs` (step 116) inputs, one such line appears in each log: 6.49 GB in pre-training, 7.37 GB in
+  fine-tuning.
   **Cause:** cuDNN algorithm benchmark briefly probes a large workspace before falling back.
   **Fix:** harmless; PyTorch falls back automatically with exit code 0 and completes 16 epochs in ~78 s (no action needed
   unless an actual `OutOfMemoryError` aborts the run).
@@ -326,3 +327,26 @@
   (`dip_fraction_study.py:321`); the five rows differ in `vin`.
   **Fix:** match on run, shot and `vin` (a column of each study CSV): at 9 V the shot is the v2.4 "two" call at 0.036,
   rule label not two.
+- **Symptom:** AST diffs of untouched Google Doc tabs or Google Slides between pre-edit and post-edit JSON snapshots
+  report dozens of changed paths even when nothing on those tabs/slides was modified (steps 120–123).
+  **Cause:** Google Docs/Slides signed image URLs (`contentUri` in Docs, `contentUrl` in Slides) rotate their query
+  tokens on every API read.
+  **Fix:** partition `.contentUri`/`.contentUrl` leaf differences separately from structural AST diffs and assert `0`
+  structural diffs on every untouched tab/slide.
+- **Symptom:** sequential `gdocs mutate insert-image-from-file` or `replace-image-safe` loops over 40–80 PNGs fail
+  mid-run with Drive `403 RATE_LIMIT_EXCEEDED` / `429` or `Error 400: Invalid requests[0].insertInlineImage: There was
+  a problem retrieving the image` (steps 120, 122, 123).
+  **Cause:** Google Drive rate-limits burst uploads and occasionally lags briefly before a newly created temporary link
+  is fetchable by the Docs backend.
+  **Fix:** space uploads by `1.5–1.6 s`, retry with exponential backoff (`8..75 s`) on `RATE_LIMIT_EXCEEDED`, `429`,
+  `500`/`502`/`503`/`504`, `Timeout`, and `"problem retrieving the image"`, and persist a per-figure JSON checkpoint
+  (`scratch/tab*_upload_progress.json`) so resumed runs skip already-inserted figures cleanly.
+- **Symptom:** partial-row (`n_rows < 6`) multi-shot waveform PNGs clip or collide the suptitle and 3-column legend
+  against row 1 if the 6-row fractional coordinates (`y=0.993`, `legend_y=0.976`, `rect_top=0.882`) are reused
+  unchanged (step 123).
+  **Cause:** the suptitle + 3-column legend header occupies a fixed physical height (~`1.95 in`), which becomes a much
+  larger fraction of a 1- or 2-row figure than of a 6-row (`16.4 in`) figure; also `subplots(1, 2)` collapses to 1D
+  unless `squeeze=False` is passed.
+  **Fix:** compute figure height as `header_in + n_rows * 2.41 + (0.25 if n_rows < 6 else 0.0)` with constant
+  `header_in = 1.95`, derive `suptitle_y`, `legend_y`, and `rect_top` from `header_in / fig_height_in`, and pass
+  `squeeze=False` (`scratch/make_gdoc_hollow_marker_6models.py:91-99`).

@@ -91,8 +91,8 @@ the T4 runs of 25–27 Nov (runs of the T4 eye-check shots and runs with a dropp
 shots in 680 runs in place of 9,312 in 466; the 117 T1 validation runs stay as they were. Today's code first gives
 back the T1 dataset, its labels and its anchors bit for bit. Three seeds trained on the laptop are scored against
 the win rule fixed before training: better on the T1 two-hump and one-hump labels, two clear eye picks worse on
-average, so the all-runs network does not win and today's network stays. The ripple-shape retest of the same day
-is not yet written up in this runbook.
+average, so the all-runs network does not win and today's network stays. The ripple-shape retest of the same day is
+recorded under steps 118–119.
 
 Steps 114–115 (2026-12-02) follow two requests of the day. Step 114 adds `background_input` `all_inputs` to the
 tester: one P0 input with every input tested so far (today's four channels, the current above the labels' fitted
@@ -106,3 +106,16 @@ Steps 116–117 (2026-12-02) train the six-channel P0 network on the m8 T1 train
 (seeds 1–3, the m13 ripple reference) and score it with step 102's measures and win rule, fixed before training,
 against step 101's cr_median seeds: A −0.52, B −1.26, C +2.93 points, so it does not win and v2.4 stays the
 candidate. The same day the card was cut to the chain that rebuilds and checks v2.4 (Conventions).
+
+Steps 118–119 (2026-12-02, executed early before steps 110–117) study split-Gaussian bump shapes of switching ripple
+versus P0 humps on the 9,312 m8 training windows, port the 5-channel `ripple_shape_score` input and 8-reference
+`ripple-reference` command into the tester with exact port closure (200/200 windows), train and export seeds 1–3 on the
+laptop (closures pass, 0/2,392 differ), and score them against step 101's cr_median seeds: A −1.30, B −0.31, C −0.24
+points at ~3.6× slower inference, so it does not win and cr_median stays.
+
+Steps 120–123 (2026-12-02) bring the private Google Doc (`1B4kiszSeVJCEgZ-uVWE8j32jISC4ntREFed-50KERE8`) and private
+Google Slides deck (`1ag468ZSz-IxeugVCFx4ZSWEMRLUaM4BMTuB3346MEGo`) up to date (5 tabs, 22 slides, Appendix kept last
+as `21/21`): Tab 3 and Slides `16/18`–`17/18` for the ripple-shape score (plus an in-place 4-model Tab 2 update), Tab 4
+and Slides `18/21`–`20/21` for the all-runs, six-channel, and dip-rule work, Tab 2 expanded to a 20% (`n = 480`, 80
+figures) six-model unseen-shot audit with `Vin`, and Tab 5 added with all 321 hollow-marker unseen T1 validation shots
+across all six seed-1 models (55 proportionally sized figures).

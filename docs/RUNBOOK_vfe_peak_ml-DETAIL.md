@@ -30,7 +30,7 @@ paragraphs go there.
 
 ## Steps
 
-The commands and the expected output of each step are in twenty-one files:
+The commands and the expected output of each step are in twenty-three files:
 
 - Steps 1–9, archive, dataset, training, report: `RUNBOOK_vfe_peak_ml-DETAIL-steps-01-09.md`
 - Steps 10–16, tester, finder comparison, replay, limits: `RUNBOOK_vfe_peak_ml-DETAIL-steps-10-16.md`
@@ -83,6 +83,13 @@ The commands and the expected output of each step are in twenty-one files:
 - Steps 116–117, the six-channel P0 network (`all_inputs`): seeds 1–3 trained and exported on the laptop with step
   101's recipe, and the scoring against step 101's cr_median seeds with a win rule fixed before training (does not
   win): `RUNBOOK_vfe_peak_ml-DETAIL-steps-116-117.md`
+- Steps 118–119, the ripple-shape score P0 input (`ripple_shape_score`): first-look bump-shape study, tester port and
+  tests, eight `voltage|burn-in` references with exact port closure, seeds 1–3 trained and exported on the laptop, and
+  scoring against step 101's cr_median seeds (does not win): `RUNBOOK_vfe_peak_ml-DETAIL-steps-118-119.md`
+- Steps 120–123, 2026-12-02 Google Doc & Slides updates and six-model audits: Tab 3 + Slides `16/18`–`17/18` and
+  4-model Tab 2 in-place update (ripple-shape), Tab 4 + Slides `18/21`–`20/21` (Dec 2 retests & dip rule, 22 slides),
+  Tab 2 expansion to 20% 6-model audit (`n = 480`, 80 figures), and Tab 5 all hollow-marker waveforms (`n = 321 /
+  2,392`, 55 figures): `RUNBOOK_vfe_peak_ml-DETAIL-steps-120-123.md`
 
 The card, `RUNBOOK_vfe_peak_ml.md`, holds only steps 1, 70, 86, 87, 95 and 96: the chain that rebuilds and checks
 today's candidate, `v2.4-merged` (Conventions).
@@ -97,11 +104,6 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
 
 ## Changelog
 
-- 2026-11-19 — Steps 42–43 added (v2 settings study as a script, detailed P0 report); step 41 also
-  runs `writeup.make_p0_report`; steps 34, 38 and 39 expectations updated after v2 got the stock
-  height cap; detail file renamed `…-steps-32-43.md`. Two conventions (v2 height cap, two P0
-  documents), four gotchas (v2 without the cap, `\noalign` after `\input`, `\path` in captions,
-  double rounding).
 - 2026-11-21 — Steps 44–55 added (new detail file `…-steps-44-55.md`, work of 2026-11-20): a pull of new
   runs from EOS listed, copied and sha256-checked; their dataset; today's finder and the finder's P0 on it;
   models a and b on every shot (`src/predict_runs.py`); step 22 on new and old shots; agreement
@@ -243,6 +245,17 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   file `RUNBOOK_vfe_peak_ml-DETAIL-history.md`; the Overview keeps its two general paragraphs and a pointer (this file
   37.3 KB to about 29 KB). Oldest changelog line (2026-11-19, steps 32–41) moved to the archive. Nothing shipped; no
   code committed.
+- 2026-12-02 — Steps 118–123 added (new detail files `…-steps-118-119.md` and `…-steps-120-123.md`): `m13_ripple_shape`
+  first-look study, tester port (`ripple_shape.py`, 100 tests pass), 8-reference `ripple_reference.json` with exact
+  port closure (200/200), seeds 1–3 laptop trainings/exports (closures 0/2,392), and scoring (`A −1.30, B −0.31,
+  C −0.24`, does not win); private Google Doc updated to 5 tabs (Tab 3 ripple-shape `t.n8mufxadfja8`, Tab 4 Dec 2
+  retests & dip rule `t.k72t4l728sy5`, Tab 2 expanded to 20% 6-model audit `n = 480` / 80 PNGs `t.s2z0078fs0km`,
+  Tab 5 all hollow-marker T1 val waveforms `n = 321 / 2,392` / 55 PNGs `t.wjw1v2x1f5mp`) and Google Slides updated to
+  22 slides (Slides `16–17` ripple-shape, `18–20` Dec 2 retests & dip rule, Appendix `21/21`). History updated; two
+  conventions (`ripple_reference_key`, Google Workspace verification), three gotchas (signed-URL rotations, Drive/Docs
+  rate limits and image fetch race, partial-row figure header scaling), GPU warning gotcha tightened for 5 channels.
+  Steps index: twenty-three files; card unchanged (`v2.4-merged` chain); oldest changelog line (2026-11-19, steps 42–43)
+  moved to archive. Nothing shipped; no code committed.
 
 ## Changelog (archive)
 
@@ -319,3 +332,8 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   P0 scores, small A1–B2 network, P0 study note. Conventions: second exception to "no simulated
   data", window alignment, P01/P02 naming, visible-apex labels, eye-pick split, unsigned steps
   extended. Four gotchas (npz re-reads, foot of the rise, pkill, GPU after suspend).
+- 2026-11-19 — Steps 42–43 added (v2 settings study as a script, detailed P0 report); step 41 also
+  runs `writeup.make_p0_report`; steps 34, 38 and 39 expectations updated after v2 got the stock
+  height cap; detail file renamed `…-steps-32-43.md`. Two conventions (v2 height cap, two P0
+  documents), four gotchas (v2 without the cap, `\noalign` after `\input`, `\path` in captions,
+  double rounding).
