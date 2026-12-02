@@ -1,6 +1,6 @@
 # VFE-board QC peak finding (ML) — Quick Reference
 
-**Detail:** `RUNBOOK_vfe_peak_ml-DETAIL.md` — overview, conventions, gotchas, changelog, and the file of every step.
+**Detail:** `RUNBOOK_vfe_peak_ml-DETAIL.md` — overview, changelog and the file of every step; conventions in `RUNBOOK_vfe_peak_ml-DETAIL-conventions.md`, gotchas in `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`.
 **This card:** only the chain that rebuilds and checks today's candidate, `v2.4-merged` (steps 1, 70, 86, 87, 95, 96). Every other step keeps its command in its stage file.
 **Expected output per step:** step 1 `RUNBOOK_vfe_peak_ml-DETAIL-steps-01-09.md`, step 70 `RUNBOOK_vfe_peak_ml-DETAIL-steps-68-74.md`, steps 86–87 `RUNBOOK_vfe_peak_ml-DETAIL-steps-86-93.md`, steps 95–96 `RUNBOOK_vfe_peak_ml-DETAIL-steps-94-98.md`.
 **Where it runs:** this machine, `$ENV` micromamba env, RTX 4070 GPU; every command from the repo root unless its block's first comment says otherwise.
