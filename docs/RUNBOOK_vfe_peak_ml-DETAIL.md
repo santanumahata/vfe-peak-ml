@@ -118,15 +118,20 @@ is not yet written up in this runbook.
 
 Steps 114–115 (2026-12-02) follow two requests of the day. Step 114 adds `background_input` `all_inputs` to the
 tester: one P0 input with every input tested so far (today's four channels, the current above the labels' fitted
-background, the ripple-shape score), with its tests; its trainings and scoring are not yet in this runbook. Step 115
+background, the ripple-shape score), with its tests; steps 116–117 train and score it. Step 115
 asks whether a hump needs a minimum rise above the lowest point between it and the other hump, relative to its
 height above the floor, after v2.4 named P02 on a nearly flat shelf (run 00491, shot 0, 9 V: dip fraction 0.036).
 Four of my 100 clear eye picks that saw two humps lie below 0.05 (lowest 0.022) and the histogram has no valley, so
 no cut drops the shelves without dropping humps I see: no dip rule, and the labels and the read-out stay.
 
+Steps 116–117 (2026-12-02) train the six-channel P0 network on the m8 T1 training runs with step 101's recipe
+(seeds 1–3, the m13 ripple reference) and score it with step 102's measures and win rule, fixed before training,
+against step 101's cr_median seeds: A −0.52, B −1.26, C +2.93 points, so it does not win and v2.4 stays the
+candidate. The same day the card was cut to the chain that rebuilds and checks v2.4 (Conventions).
+
 ## Steps
 
-The commands and the expected output of each step are in twenty files:
+The commands and the expected output of each step are in twenty-one files:
 
 - Steps 1–9, archive, dataset, training, report: `RUNBOOK_vfe_peak_ml-DETAIL-steps-01-09.md`
 - Steps 10–16, tester, finder comparison, replay, limits: `RUNBOOK_vfe_peak_ml-DETAIL-steps-10-16.md`
@@ -176,6 +181,12 @@ The commands and the expected output of each step are in twenty files:
   win rule fixed before training: `RUNBOOK_vfe_peak_ml-DETAIL-steps-110-113.md`
 - Steps 114–115, the six-channel P0 input `all_inputs` in the tester with its tests, and the dip-fraction study of the
   flat P0 humps (no dip rule): `RUNBOOK_vfe_peak_ml-DETAIL-steps-114-115.md`
+- Steps 116–117, the six-channel P0 network (`all_inputs`): seeds 1–3 trained and exported on the laptop with step
+  101's recipe, and the scoring against step 101's cr_median seeds with a win rule fixed before training (does not
+  win): `RUNBOOK_vfe_peak_ml-DETAIL-steps-116-117.md`
+
+The card, `RUNBOOK_vfe_peak_ml.md`, holds only steps 1, 70, 86, 87, 95 and 96: the chain that rebuilds and checks
+today's candidate, `v2.4-merged` (Conventions).
 
 ## Conventions
 
@@ -500,6 +511,12 @@ The commands and the expected output of each step are in twenty files:
   humps lie below a dip fraction of 0.05 (lowest 0.022), as low as the 9 V shelf that started the question (run 00491,
   shot 0: 0.036), and the histogram of the dip fractions has no valley, so no cut drops the shelves without dropping
   humps I see.
+- **The card holds the candidate's chain (2026-12-02).** `RUNBOOK_vfe_peak_ml.md` carries only the steps that
+  rebuild and check today's candidate, each as the whole block it had on the card. For `v2.4-merged`: steps 1
+  (environment), 70 (m8 dataset, P0 labels, card network and anchor; on lxplus), 86 (pseudo P0 windows), 87 (P0
+  pre-training and fine-tuning, seed 1), 95 (export with `--hump-state`) and 96 (check on T1 and the eye picks).
+  Every other step keeps its command in its stage file. The card changes when the candidate does; release gates join
+  it once they have run with the candidate (step 91 ran with v2.3).
 
 ## Gotchas
 
@@ -781,7 +798,8 @@ The commands and the expected output of each step are in twenty files:
   **Fix:** train with `--seed 1 --epochs 16` pretrain + `--epochs 6` finetune (`m9_v2_1/p0_s1_e16`), where both `P01`
   (`68.02%`) and `P02` (`64.22%`, `+4.55 pp` vs `v2.0`) converge cleanly during pretraining and fine-tuning.
 - **Symptom:** PyTorch prints `[W CUDACachingAllocator] memory allocation failed ... trying to allocate 6.49 GB` on batch 1
-  of 4-channel `train-p0` on the local 8 GB RTX 4070 Laptop GPU.
+  of 4-channel `train-p0` on the local 8 GB RTX 4070 Laptop GPU; with the six-channel input (step 116), one such line
+  in each log: 6.49 GB in pre-training, 7.37 GB in fine-tuning.
   **Cause:** cuDNN algorithm benchmark briefly probes a large workspace before falling back.
   **Fix:** harmless; PyTorch falls back automatically with exit code 0 and completes 16 epochs in ~78 s (no action needed
   unless an actual `OutOfMemoryError` aborts the run).
@@ -826,14 +844,6 @@ The commands and the expected output of each step are in twenty files:
 
 ## Changelog
 
-- 2026-11-15 — Steps 22–24 added: finder vs the cross-fit network on every shot with the review
-  queue (`diagnostics/crossfit_vs_finder.py`), the disputed shots in the GUI in queue order
-  (`make_replay_run.py --all-runs --keep-order`, `idx` in `replay_index.csv`), the
-  candidate-peak figure. Steps 14 and 21 updated for the candidate rule and `idx`.
-  Conventions: my picks as the reference, review queue, candidate peaks, unanswered peak drops
-  the shot, pooled queue folder, `.orig` before editing the tester's uncommitted files. One
-  gotcha added (`\r` in the last CSV column). The detail passed 40 KB, so the Steps section
-  moved verbatim into three per-stage files (`-DETAIL-steps-01-09`, `-10-16`, `-17-24`).
 - 2026-11-16 — Steps 25–31 added in `-DETAIL-steps-25-31.md`: same-candidate check, automatic
   answers (same candidate, then the P0 rule with the 0.10 A floor), review answers into labels,
   retraining on them, scoring against the review reference, decision-only GUI folder, review
@@ -977,6 +987,13 @@ The commands and the expected output of each step are in twenty files:
   One convention (no dip rule), one gotcha (the dip study's example shot needs `vin`). Env and backup-folder names
   replaced by placeholders (`$ENV`, `<backups-dir>`, `<other-env>`) in 30 lines of the card, this file and the detail
   files of steps 68–74, 75–78, 79 and 86–93. Nothing shipped; no code committed.
+- 2026-12-02 — Steps 116–117 added (new detail file `…-steps-116-117.md`): the six-channel network (`all_inputs`)
+  trained and exported, seeds 1–3, step 101's recipe (closures pass, 0 of 2,392 shots differ);
+  `diagnostics/score_six_channel_network.py`: A −0.52, B −1.26, C +2.93 points against the cr_median seeds, does not
+  win; v2.4 stays the candidate. Card cut to v2.4's chain (steps 1, 70, 86, 87, 95, 96; 70.8 KB to 5.3 KB), its
+  header listing only those steps' files; one convention (the card holds the candidate's chain). Gotcha on the GPU
+  memory warning tightened (six channels). Steps index: twenty-one files. Oldest changelog line (2026-11-15) moved
+  to the archive. Design status updated. Nothing shipped; no code committed.
 
 ## Changelog (archive)
 
@@ -1033,3 +1050,11 @@ The commands and the expected output of each step are in twenty files:
   pooled replay folders; two gotchas (dataset row count in the comparison, relative replay path).
 - 2026-11-13 — `diagnostics/make_replay_run.py` committed without a default run (`--run` or
   `--test-type` must be given); the convention that kept it untracked is replaced.
+- 2026-11-15 — Steps 22–24 added: finder vs the cross-fit network on every shot with the review
+  queue (`diagnostics/crossfit_vs_finder.py`), the disputed shots in the GUI in queue order
+  (`make_replay_run.py --all-runs --keep-order`, `idx` in `replay_index.csv`), the
+  candidate-peak figure. Steps 14 and 21 updated for the candidate rule and `idx`.
+  Conventions: my picks as the reference, review queue, candidate peaks, unanswered peak drops
+  the shot, pooled queue folder, `.orig` before editing the tester's uncommitted files. One
+  gotcha added (`\r` in the last CSV column). The detail passed 40 KB, so the Steps section
+  moved verbatim into three per-stage files (`-DETAIL-steps-01-09`, `-10-16`, `-17-24`).
