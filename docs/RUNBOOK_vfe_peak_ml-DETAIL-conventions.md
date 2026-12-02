@@ -339,9 +339,10 @@
   `diagnostics/validate_v24_hump_state.py:85`). The 8 references are fitted on m8 training windows only (410 `before` +
   35 `after` runs; 5 trimming rounds at `chi2.ppf(0.975, 3)`, Mahalanobis distance capped at `10.0`).
 - **Private Google Doc & Slides structure and verification protocol (2026-12-02).** The private Google Doc
-  (`1B4kiszSeVJCEgZ-uVWE8j32jISC4ntREFed-50KERE8`, 6 tabs: `t.0` Tab 1 report, `t.s2z0078fs0km` Tab 2 20% 6-model
+  (`1B4kiszSeVJCEgZ-uVWE8j32jISC4ntREFed-50KERE8`, 8 tabs: `t.0` Tab 1 report, `t.s2z0078fs0km` Tab 2 20% 6-model
   audit, `t.n8mufxadfja8` Tab 3 ripple-shape, `t.k72t4l728sy5` Tab 4 retests & dip rule, `t.wjw1v2x1f5mp` Tab 5 all
-  hollow-marker waveforms, `t.wf7g3n7e5u7` Tab 6 burn-in shifts, RC capacitance & forward model) and private Google
+  hollow-marker waveforms, `t.wf7g3n7e5u7` Tab 6 burn-in shifts, RC capacitance & forward model, `t.oem4ehmb79v5`
+  Tab 7 `20×` burn-in extrapolation, `t.s0lql8mpjbdt` Tab 8 refined forward model & superposition) and private Google
   Slides deck (`1ag468ZSz-IxeugVCFx4ZSWEMRLUaM4BMTuB3346MEGo`, 22 slides, Appendix `slide_1796126057200485540_264`
   kept last as `21/21`) stay private with no sharing changes. Every Doc write passes `--tab <TAB_ID>`, saves full
   pre/post JSON snapshots, AST-diffs untouched tabs/slides (separating signed `contentUri`/`contentUrl` rotations),

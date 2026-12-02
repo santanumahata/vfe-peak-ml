@@ -371,3 +371,22 @@
   **Fix:** report both `(r = 0.5, δ = 1.0 ms)` and `(r = 0.1, δ = 1.0 ms)` together with their `σ_dcc`, control
   scatter, and `|roundtrip|` diagnostics, and state explicitly that `p0_window` gain reflects `A1`'s rising edge
   rather than P0-hump shape fidelity.
+- **Symptom:** `gdocs mutate create-tab` fails with `Error 400: Invalid requests[0].addDocumentTab: The tab title cannot
+  be longer than 50 characters` (step 133).
+  **Cause:** the Google Docs Tabs API enforces a hard 50-character cap on `tabProperties.title`.
+  **Fix:** keep every tab title `≤ 50` characters (e.g., `"Refined Forward Model & Superposition"`, 37 chars).
+- **Symptom:** in Kirchhoff additive pulse decomposition (`scratch/m17_phase3_refined.py`, step 132), placing the
+  post-B1 partition cut `t_c3` at `0.5 × (B1 + A2)` introduces an artificial `~2.3 A` flat shelf when `B1` is shifted
+  left on cards with narrow `B1–A2` spacing (e.g. `LVR5A-01303`), degrading LOO `A1–B1` gain from `81–85%` to `70–75%`.
+  **Cause:** `0.5 × (B1 + A2)` can land on Tower-2 `A2`'s rising foot (`~2.3 A`) rather than on the flat post-B1
+  steady plateau (`~1.5 A`), assigning `A2`'s rising current to Converter B's steady-state step `L_3`.
+  **Fix:** locate `t_c3` via `argmin` of `before_wave` inside `[B1 + 0.45, min(A2 − 0.90, B1 + 1.35)] ms` (strictly on
+  the flat post-B1 plateau before `A2` starts rising).
+- **Symptom:** stacking 4 wide single-column waveform cards vertically (`4 × 1`, `~5:1` per card) or 4 paired rows
+  (`4 × 2`, `W/H ≈ 0.80`) on a Letter Google Doc page renders vertically squished panels where `P0, A1, B1` details
+  are hard to read (step 131).
+  **Cause:** Google Docs caps embedded figure width at `468 pt` (`6.5 in`) and height to one page, shrinking tall
+  4-row composites and turning `4 × 1` cards into thin ribbons.
+  **Fix:** use balanced `2 × 2` grids (`11.4 × 9.8 in`) for 4-card continuous `P0, A1, B1` figures and split 2-column
+  waveform composites to 2 cards per figure (`11.4 × 9.4 in`, `~1.6:1` per panel), with `~2.0:1` (`10.8 × 5.4 in`) for
+  two-panel summary charts.

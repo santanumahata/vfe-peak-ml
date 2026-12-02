@@ -30,7 +30,7 @@ paragraphs go there.
 
 ## Steps
 
-The commands and the expected output of each step are in twenty-five files:
+The commands and the expected output of each step are in twenty-six files:
 
 - Steps 1–9, archive, dataset, training, report: `RUNBOOK_vfe_peak_ml-DETAIL-steps-01-09.md`
 - Steps 10–16, tester, finder comparison, replay, limits: `RUNBOOK_vfe_peak_ml-DETAIL-steps-10-16.md`
@@ -99,6 +99,12 @@ The commands and the expected output of each step are in twenty-five files:
   15-day drift caveat, enable-RC `ΔC/C (%)` inversion & cross-voltage/width checks (`ASSUMED` constants), LOO forward
   waveform model at `r = 0.5` and `r = 0.1` (`ASSUMED` `T(t) ≤ 80 °C`), local `summary.md`, and verified private
   Google Doc Tab 6 (`t.wf7g3n7e5u7`, 6 tables, 16 plots): `RUNBOOK_vfe_peak_ml-DETAIL-steps-125-130.md`
+- Steps 131–133, m17 extensions and Google Doc Tabs 6–8: local CircuiTikZ RC + forward schematic, balanced `After /
+  Pred` ratio overlays and `2×2` `P0, A1, B1` views, `10×` (`900 h`) and `20×` (`1,800 h`) `ASSUMED` extrapolations,
+  two-batch step discovery (`Nov 5 → 20` vs `Nov 11 → 26`, explaining Tower-2 jump and Card-A split), voltage-dependent
+  `ΔC/C(V)` and exact Kirchhoff additive pulse superposition (LOO `A1–B1` gain `81.0–85.1%`, `0/420` `20×` failures),
+  and verified private Google Doc Tab 6 v4 (`28` figs), Tab 7 (`t.oem4ehmb79v5`, `20×`), and Tab 8 (`t.s0lql8mpjbdt`,
+  refined model): `RUNBOOK_vfe_peak_ml-DETAIL-steps-131-133.md`
 
 The card, `RUNBOOK_vfe_peak_ml.md`, holds only steps 1, 70, 86, 87, 95 and 96: the chain that rebuilds and checks
 today's candidate, `v2.4-merged` (Conventions).
@@ -113,10 +119,6 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
 
 ## Changelog
 
-- 2026-11-21 — Record of steps 56–58 completed: overview sentence; three conventions (model b inside the
-  tester GUI, stored answers win, label names unique across reports), two tightened (P0-window edge rounded
-  as the finder table stores it; `tester_model_b_check_unrounded.*` kept as baseline); the edge-rounding
-  gotcha gets its tell; new gotcha on `\code{}` dropping spaces.
 - 2026-11-23 — Steps 59–62 added (new detail file `…-steps-59-62.md`): decoupled guard flags (`card_guard_flags`,
   separate `ml_guard_flags` and `finder_guard_flags` columns) and localized B1/Tower-1 scaling augmentation in
   `lvr-tester-mlpm`; Peak Model v1.2 retrained on `lxplus-gpu.cern.ch` (`LCG_110_cuda`, Tesla T4) over 432 EOS
@@ -269,6 +271,18 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   conventions (+1, Google Doc updated to 6 tabs), and gotchas (+2; fixed `rc_sensitivity_r_delta` x-label entry pruned)
   updated. Steps index: twenty-five files (count fixed); card unchanged; oldest changelog line (2026-11-21, steps
   56–58) moved to archive. Docs-only push to GitHub.
+- 2026-12-02 — Steps 131–133 added (new detail file `…-steps-131-133.md`): local CircuiTikZ RC + forward schematic
+  (`m17_rc_circuit_diagram.tex`), balanced `After / Pred` ratio panels and `2×2` `P0, A1, B1` views
+  (`m17_phase3_forward.py`), `10×` (`900 h`) & `20×` (`1,800 h`) `ASSUMED` extrapolations (`m17_phase3_{10x,20x}_burnin.py`),
+  and refined Phase-3 analysis (`m17_phase3_refined.py`): discrete two-batch step discovery (`Nov 5 → 20` `n = 56` vs
+  `Nov 11 → 26` `n = 49`, resolving the Tower-2 jump `p = 1.3e-18` and genuine Card-A split `p = 7.0e-6`), within-batch
+  covariate null (`LOO R² < 0`), voltage-dependent `ΔC/C(V)` (`B1 |err|` cut `2–3×` at `9–10 V`), and exact Kirchhoff
+  additive pulse superposition raising LOO `A1–B1` RMSE gain to `81.0–85.1%` (held-out `85.5%` at `10 V`, `0/420` `20×`
+  failures) while proving the `12 V` `+5.7%` B1 surge is intrinsic. Private Google Doc synced and verified (`0` AST
+  diffs Tabs 1–5): Tab 6 v4 (`t.wf7g3n7e5u7`, `8T/28F`, `144/144`), Tab 7 (`t.oem4ehmb79v5`, `20×`, `2T/6F`, `29/29`),
+  Tab 8 (`t.s0lql8mpjbdt`, refined model, `3T/5F`, `40/40`), all PDF previews inspected. Conventions updated (8 tabs),
+  +3 gotchas. Steps index: twenty-six files; card unchanged; oldest active changelog line (2026-11-21, steps 56–58
+  completion) moved to archive. Docs-only push to GitHub.
 
 ## Changelog (archive)
 
@@ -364,3 +378,7 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   `make_replay_run.py`), its check (`diagnostics/tester_model_b_check.py`), one report with all four reports
   (`writeup/src/lvr_peak_ml_report.tex`). New-runs report: §4 subsections on background and signal in each
   method and on model b in the tester; date line "updated 21 November"; shared label names renamed. Two gotchas.
+- 2026-11-21 — Record of steps 56–58 completed: overview sentence; three conventions (model b inside the
+  tester GUI, stored answers win, label names unique across reports), two tightened (P0-window edge rounded
+  as the finder table stores it; `tester_model_b_check_unrounded.*` kept as baseline); the edge-rounding
+  gotcha gets its tell; new gotcha on `\code{}` dropping spaces.
