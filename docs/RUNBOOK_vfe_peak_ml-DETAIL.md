@@ -30,7 +30,7 @@ paragraphs go there.
 
 ## Steps
 
-The commands and the expected output of each step are in twenty-three files:
+The commands and the expected output of each step are in twenty-five files:
 
 - Steps 1–9, archive, dataset, training, report: `RUNBOOK_vfe_peak_ml-DETAIL-steps-01-09.md`
 - Steps 10–16, tester, finder comparison, replay, limits: `RUNBOOK_vfe_peak_ml-DETAIL-steps-10-16.md`
@@ -90,6 +90,15 @@ The commands and the expected output of each step are in twenty-three files:
   4-model Tab 2 in-place update (ripple-shape), Tab 4 + Slides `18/21`–`20/21` (Dec 2 retests & dip rule, 22 slides),
   Tab 2 expansion to 20% 6-model audit (`n = 480`, 80 figures), and Tab 5 all hollow-marker waveforms (`n = 321 /
   2,392`, 55 figures): `RUNBOOK_vfe_peak_ml-DETAIL-steps-120-123.md`
+- Step 124, m17 Phase 1 of the burn-in RC study: the 18 exported P0 networks combined with one card-net call per shot
+  (card identity checked), five combination rules scored with step 102's measures, and R3 (15 networks without
+  fitted_subtracted, plurality, median) picked by a rule fixed before any burn-in number:
+  `RUNBOOK_vfe_peak_ml-DETAIL-steps-124.md`
+- Steps 125–130, m17 Phases 2–3 of the burn-in RC study and Google Doc Tab 6: EOS pull and 253-run manifest (`105`
+  burn-in pairs + controls), 5,060-shot R3 answers, burn-in timing shifts in both `mid` and `none` with Tower-2
+  15-day drift caveat, enable-RC `ΔC/C (%)` inversion & cross-voltage/width checks (`ASSUMED` constants), LOO forward
+  waveform model at `r = 0.5` and `r = 0.1` (`ASSUMED` `T(t) ≤ 80 °C`), local `summary.md`, and verified private
+  Google Doc Tab 6 (`t.wf7g3n7e5u7`, 6 tables, 16 plots): `RUNBOOK_vfe_peak_ml-DETAIL-steps-125-130.md`
 
 The card, `RUNBOOK_vfe_peak_ml.md`, holds only steps 1, 70, 86, 87, 95 and 96: the chain that rebuilds and checks
 today's candidate, `v2.4-merged` (Conventions).
@@ -104,20 +113,6 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
 
 ## Changelog
 
-- 2026-11-21 — Steps 44–55 added (new detail file `…-steps-44-55.md`, work of 2026-11-20): a pull of new
-  runs from EOS listed, copied and sha256-checked; their dataset; today's finder and the finder's P0 on it;
-  models a and b on every shot (`src/predict_runs.py`); step 22 on new and old shots; agreement
-  (`diagnostics/new_runs_agreement.py`); replay folders for the burn-in pairs; before vs after burn-in
-  (`diagnostics/burnin_shift.py`); summary PDF (`diagnostics/new_runs_report.py`) and detailed report
-  (`writeup/make_new_runs_report.py`, `writeup/src/new_runs_report.tex`). Path options in
-  `finder_all_shots.py`, `make_replay_run.py` and `p0_window.real_windows`; `crossfit_vs_finder.py`
-  takes `in_sample`; `relabel_p0_finder.py` keeps P0 unlabelled on a four-peak shot without a finder
-  P0. Nine conventions, eight gotchas; the `\r` and GPU gotchas tightened.
-- 2026-11-21 — Steps 56–58 added (new detail file `…-steps-56-58.md`): model b inside the tester GUI
-  (`lvr_tester/ml/model_b.py` and `plot_panel.py` on branch `ml-peak-review`; `--no-ml` in
-  `make_replay_run.py`), its check (`diagnostics/tester_model_b_check.py`), one report with all four reports
-  (`writeup/src/lvr_peak_ml_report.tex`). New-runs report: §4 subsections on background and signal in each
-  method and on model b in the tester; date line "updated 21 November"; shared label names renamed. Two gotchas.
 - 2026-11-21 — Record of steps 56–58 completed: overview sentence; three conventions (model b inside the
   tester GUI, stored answers win, label names unique across reports), two tightened (P0-window edge rounded
   as the finder table stores it; `tester_model_b_check_unrounded.*` kept as baseline); the edge-rounding
@@ -256,6 +251,23 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   rate limits and image fetch race, partial-row figure header scaling), GPU warning gotcha tightened for 5 channels.
   Steps index: twenty-three files; card unchanged (`v2.4-merged` chain); oldest changelog line (2026-11-19, steps 42–43)
   moved to archive. Nothing shipped; no code committed.
+- 2026-12-02 — Step 124 added (new detail file `…-steps-124.md`): m17 Phase 1 of the burn-in RC study,
+  `diagnostics/m17_ensemble.py`, `m17_phase1_cache.py`, `m17_phase1_benchmark.py` (new) and
+  `workflow/pseudocode/2026-12-02_m17_phase1_ensemble.md`; the 18 networks share one card net (1 fingerprint;
+  162 × 18 stock calls equal the shared-card calls), closure 0 against steps 102–119, all five rules pass, R3 picked
+  (A 90.62, B 93.04, C 3.41 %). Steps index: twenty-four files; card unchanged; oldest changelog line
+  (2026-11-21, steps 44–55) moved to archive. Nothing shipped; no code committed.
+- 2026-12-02 — Steps 125–130 added (new detail file `…-steps-125-130.md`): m17 Phases 2–3 (`m17_phase2_{manifest,
+  answers,shifts,rc}.py`, `m17_phase3_forward.py`), `workflow/pseudocode/{2026-12-02_m17_phase3_forward,chain}.md`,
+  local `outputs/real/m17_burnin_rc/summary.md`, and private Google Doc Tab 6 (`t.wf7g3n7e5u7`, 6 tables, 16 visually
+  inspected plots, `105/105` live checks, `0` AST diffs on Tabs 1–5, 17-page PDF preview clean). Phase 2: 253 EOS
+  runs (`105` burn-in pairs + controls), strong negative `A1`/`B1` shifts in both `mid` and `none` plus Tower-2
+  15-day drift caveat, P0 collapse (10 V `68.8% → 8.8%`), enable-RC `ΔC/C` (`A −3.6` to `−2.4%`, `B −6.7` to `−5.3%`
+  at nominal `r = 0.5, δ = 1.0 ms` ASSUMED; `r = 0.1` lowers `χ²/dof` partly via `2–4×` larger `σ_dcc`); `m17_phase2_rc.py:555`
+  shared x-label fixed. Phase 3: non-monotone `shift_rescale → shift_only` fallback and capped `p0_window`; LOO
+  `A1–B1` RMSE gain `76–79%` at `r = 0.5` (`68–76%` at `r = 0.1`, where `|roundtrip|` jumps `4–5×`). History,
+  conventions (+1, Google Doc updated to 6 tabs), and gotchas (+3) updated. Steps index: twenty-five files (count
+  fixed); card unchanged; oldest changelog line (2026-11-21, steps 56–58) moved to archive. Docs-only push to GitHub.
 
 ## Changelog (archive)
 
@@ -337,3 +349,17 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   height cap; detail file renamed `…-steps-32-43.md`. Two conventions (v2 height cap, two P0
   documents), four gotchas (v2 without the cap, `\noalign` after `\input`, `\path` in captions,
   double rounding).
+- 2026-11-21 — Steps 44–55 added (new detail file `…-steps-44-55.md`, work of 2026-11-20): a pull of new
+  runs from EOS listed, copied and sha256-checked; their dataset; today's finder and the finder's P0 on it;
+  models a and b on every shot (`src/predict_runs.py`); step 22 on new and old shots; agreement
+  (`diagnostics/new_runs_agreement.py`); replay folders for the burn-in pairs; before vs after burn-in
+  (`diagnostics/burnin_shift.py`); summary PDF (`diagnostics/new_runs_report.py`) and detailed report
+  (`writeup/make_new_runs_report.py`, `writeup/src/new_runs_report.tex`). Path options in
+  `finder_all_shots.py`, `make_replay_run.py` and `p0_window.real_windows`; `crossfit_vs_finder.py`
+  takes `in_sample`; `relabel_p0_finder.py` keeps P0 unlabelled on a four-peak shot without a finder
+  P0. Nine conventions, eight gotchas; the `\r` and GPU gotchas tightened.
+- 2026-11-21 — Steps 56–58 added (new detail file `…-steps-56-58.md`): model b inside the tester GUI
+  (`lvr_tester/ml/model_b.py` and `plot_panel.py` on branch `ml-peak-review`; `--no-ml` in
+  `make_replay_run.py`), its check (`diagnostics/tester_model_b_check.py`), one report with all four reports
+  (`writeup/src/lvr_peak_ml_report.tex`). New-runs report: §4 subsections on background and signal in each
+  method and on model b in the tester; date line "updated 21 November"; shared label names renamed. Two gotchas.

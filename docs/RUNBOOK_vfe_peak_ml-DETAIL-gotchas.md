@@ -350,3 +350,29 @@
   **Fix:** compute figure height as `header_in + n_rows * 2.41 + (0.25 if n_rows < 6 else 0.0)` with constant
   `header_in = 1.95`, derive `suptitle_y`, `legend_y`, and `rect_top` from `header_in / fig_height_in`, and pass
   `squeeze=False` (`scratch/make_gdoc_hollow_marker_6models.py:91-99`).
+- **Symptom:** `gdocs mutate insert-image-from-file ... --tab <TAB_ID> --alt-title "..."` exits non-zero with
+  `setting image alt-text: updating alt text: suggestion mode is not available; changes can only be applied directly`,
+  yet the image was already inserted into the tab (step 130).
+  **Cause:** the CLI inserts the inline image first and then issues a separate alt-text update request that rejects
+  multi-tab documents.
+  **Fix:** omit `--alt-title` on multi-tab Docs; if it already errored, inspect `gdocs readonly list-images --tab
+  <TAB_ID> --json` and mark the already-inserted figure in the progress checkpoint before resuming so it is not
+  duplicated.
+- **Symptom:** in the m17 enable-RC inversion and forward model (steps 128–129), the grid-edge threshold fraction
+  `r = 0.1` gives much lower cross-voltage `χ²/dof` (`A 3.64`, `B 2.05`) than `r = 0.5` (`9.72`, `17.57`), yet
+  worsens `A1–B1` leave-one-card-out RMSE at 9, 11, and 12 V and inflates `|roundtrip|` 4–5× (`0.12–0.23 ms` vs
+  `0.03–0.04 ms`). Also, capping `p0_window` at `min(A1 − 0.3, before A1_start − 0.05) ms` still leaves `shift_rescale`
+  far ahead of `shift_only` in `p0_window` (`63–73%` vs `20–32%`).
+  **Cause:** at `r = 0.1`, `τ_0` is ~7× larger (`~107 ms` vs `15.3 ms` on `LVR5A-00011 10 V A1`), inflating per-card
+  bootstrap `σ_dcc` 2–4× and control scatter 3–5× (shrinking `χ²` via a larger `σ²` denominator while making the
+  forward crossing very sensitive to before-vs-after `Vin(t)` differences). In `p0_window`, `after_wave`'s `+1.2 A`
+  `A1` rising cliff shifts `~0.25–0.38 ms` earlier than `before["A1_start"]` and enters the tail of the window, where
+  `shift_rescale`'s `A1_start` anchor tracks it.
+  **Fix:** report both `(r = 0.5, δ = 1.0 ms)` and `(r = 0.1, δ = 1.0 ms)` together with their `σ_dcc`, control
+  scatter, and `|roundtrip|` diagnostics, and state explicitly that `p0_window` gain reflects `A1`'s rising edge
+  rather than P0-hump shape fidelity.
+- **Symptom:** in `rc_sensitivity_r_delta.png` (step 128), per-subplot x-axis labels (`"Threshold fraction r = V_th /
+  Vin(t_th) (ASSUMED)"`) collide horizontally across the four narrow panels.
+  **Cause:** each of the four `1 × 4` axes set the full 49-character string via `axis.set_xlabel(...)`.
+  **Fix:** replace the four per-axis x-labels with a single shared `figure.supxlabel(...)`
+  (`diagnostics/m17_phase2_rc.py:555`).

@@ -116,6 +116,21 @@ points at ~3.6× slower inference, so it does not win and cr_median stays.
 Steps 120–123 (2026-12-02) bring the private Google Doc (`1B4kiszSeVJCEgZ-uVWE8j32jISC4ntREFed-50KERE8`) and private
 Google Slides deck (`1ag468ZSz-IxeugVCFx4ZSWEMRLUaM4BMTuB3346MEGo`) up to date (5 tabs, 22 slides, Appendix kept last
 as `21/21`): Tab 3 and Slides `16/18`–`17/18` for the ripple-shape score (plus an in-place 4-model Tab 2 update), Tab 4
-and Slides `18/21`–`20/21` for the all-runs, six-channel, and dip-rule work, Tab 2 expanded to a 20% (`n = 480`, 80
-figures) six-model unseen-shot audit with `Vin`, and Tab 5 added with all 321 hollow-marker unseen T1 validation shots
-across all six seed-1 models (55 proportionally sized figures).
+and Slides `18/21`–`20/21` for the all-runs, six-channel, and dip-rule work, Tab 2 expanded to a 20% (`n = 480`, 80 figures) six-model unseen-shot audit with `Vin`, and Tab 5 added with all 321
+hollow-marker unseen T1 validation shots across all six seed-1 models (55 proportionally sized figures).
+
+Steps 124–130 (2026-12-02) execute the three-phase m17 burn-in RC study and publish it to the private Google Doc.
+Phase 1 (step 124) verifies that all 18 exported P0 networks share one identical Card-network weight fingerprint,
+benchmarks five ensemble rules under a rule fixed before inspecting burn-in data, and selects R3 (15 networks without
+fitted_subtracted, plurality state vote, median peak time; A 90.62%, B 93.04%, C 3.41%). Phase 2 (steps 125–128)
+pulls 837 new EOS files (`253` confirmed runs, `10,120` verified traces, `5,060` shots, `105` burn-in pairs incl.
+`8` held out, plus same-day and 15-day controls), measures strong negative burn-in shifts on A1 and B1 in both
+`mid = (A2+B2)/2` and raw scope time `none` alongside the reference-free `B1 − A1` gap and the Tower-2 `bench_15d`
+drift caveat, documents the post-burn-in P0 two-hump collapse (10 V `68.8% → 8.8%`), and maps shifts to enable
+`ΔC/C (%)` under ASSUMED circuit constants across `(r, δ)` (`A −3.6%` to `−2.4%`, `B −6.7%` to `−5.3%` at nominal
+`r = 0.5, δ = 1.0 ms`; cross-voltage `χ²/dof` and width scaling tested, showing `r = 0.1`'s lower `χ²/dof` is
+heavily aided by `2–4×` larger `σ_dcc`). Phase 3 (step 129) builds a leave-one-card-out forward model driven by an
+ASSUMED 10-cycle `25 → 80 → 25 °C` profile (`90 h`) with non-monotone `shift_rescale → shift_only` fallback and
+capped P0 window, cutting `A1–B1` RMSE by `76–79%` at `r = 0.5` (`68–76%` at `r = 0.1`, where `Vin(t)` round-trip
+error jumps `4–5×`). Step 130 writes local `outputs/real/m17_burnin_rc/summary.md` and adds verified Tab 6
+(`t.wf7g3n7e5u7`, 6 tables, 16 visually inspected plots, `105/105` live checks, `0` AST diffs on Tabs 1–5).

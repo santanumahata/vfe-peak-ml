@@ -339,11 +339,18 @@
   `diagnostics/validate_v24_hump_state.py:85`). The 8 references are fitted on m8 training windows only (410 `before` +
   35 `after` runs; 5 trimming rounds at `chi2.ppf(0.975, 3)`, Mahalanobis distance capped at `10.0`).
 - **Private Google Doc & Slides structure and verification protocol (2026-12-02).** The private Google Doc
-  (`1B4kiszSeVJCEgZ-uVWE8j32jISC4ntREFed-50KERE8`, 5 tabs: `t.0` Tab 1 report, `t.s2z0078fs0km` Tab 2 20% 6-model
+  (`1B4kiszSeVJCEgZ-uVWE8j32jISC4ntREFed-50KERE8`, 6 tabs: `t.0` Tab 1 report, `t.s2z0078fs0km` Tab 2 20% 6-model
   audit, `t.n8mufxadfja8` Tab 3 ripple-shape, `t.k72t4l728sy5` Tab 4 retests & dip rule, `t.wjw1v2x1f5mp` Tab 5 all
-  hollow-marker waveforms) and private Google Slides deck (`1ag468ZSz-IxeugVCFx4ZSWEMRLUaM4BMTuB3346MEGo`, 22 slides,
-  Appendix `slide_1796126057200485540_264` kept last as `21/21`) stay private with no sharing changes. Every Doc write
-  passes `--tab <TAB_ID>`, saves full pre/post JSON snapshots, AST-diffs untouched tabs/slides (separating signed
-  `contentUri`/`contentUrl` rotations), verifies every live number/caption/image width (`468 pt`), runs clean-text
-  audits (first-person singular, zero internal paths/scripts/forbidden tokens), and visually inspects exported PNG/PDF
-  previews.
+  hollow-marker waveforms, `t.wf7g3n7e5u7` Tab 6 burn-in shifts, RC capacitance & forward model) and private Google
+  Slides deck (`1ag468ZSz-IxeugVCFx4ZSWEMRLUaM4BMTuB3346MEGo`, 22 slides, Appendix `slide_1796126057200485540_264`
+  kept last as `21/21`) stay private with no sharing changes. Every Doc write passes `--tab <TAB_ID>`, saves full
+  pre/post JSON snapshots, AST-diffs untouched tabs/slides (separating signed `contentUri`/`contentUrl` rotations),
+  verifies every live number/caption/image width (`468 pt`), runs clean-text audits (first-person singular, zero
+  internal paths/scripts/forbidden tokens), and visually inspects exported PNG/PDF previews.
+- **Burn-in shift references and `ASSUMED` enable-RC / thermal-profile parameters (2026-12-02).** Because 15-day
+  bench checks (`bench_15d`, steps 125–128) show that the fixed Tower-2 card `LVR5B-0001` drifts earlier in raw scope
+  time (`A2 −0.089 ms`, `B2 −0.128 ms`, `B2 − A2 −0.033 ms`) while bench Tower-1 stays near zero (`+0.020 /
+  +0.009 ms`), every burn-in summary reports both `mid = (A2 + B2)/2` and raw scope time `none` side-by-side alongside
+  the reference-free intra-card gap `B1 − A1`. Without an enable-circuit schematic or burn-in oven log, every circuit
+  constant (`r`, `δ`, `R_k`, charging start `t_0`) and thermal/aging constant (`T(t) ≤ 80 °C`, `E_a`, `t_0`, `m`) is
+  explicitly labeled `ASSUMED`.
