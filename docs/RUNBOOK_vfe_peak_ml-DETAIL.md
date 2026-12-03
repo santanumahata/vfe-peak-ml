@@ -1,6 +1,6 @@
 # VFE-board QC peak finding (ML) — Runbook (detail)
 
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-03
 **Card:** `RUNBOOK_vfe_peak_ml.md` — commands only.
 **Where it runs:** this machine, `$ENV` micromamba env, NVIDIA RTX 4070 Laptop GPU (8 GB).
 Every command runs from the repository root (`python -m src...` imports the repo's packages).
@@ -30,7 +30,7 @@ paragraphs go there.
 
 ## Steps
 
-The commands and the expected output of each step are in twenty-six files:
+The commands and the expected output of each step are in twenty-seven files:
 
 - Steps 1–9, archive, dataset, training, report: `RUNBOOK_vfe_peak_ml-DETAIL-steps-01-09.md`
 - Steps 10–16, tester, finder comparison, replay, limits: `RUNBOOK_vfe_peak_ml-DETAIL-steps-10-16.md`
@@ -105,6 +105,11 @@ The commands and the expected output of each step are in twenty-six files:
   `ΔC/C(V)` and exact Kirchhoff additive pulse superposition (LOO `A1–B1` gain `81.0–85.1%`, `0/420` `20×` failures),
   and verified private Google Doc Tab 6 v4 (`28` figs), Tab 7 (`t.oem4ehmb79v5`, `20×`), and Tab 8 (`t.s0lql8mpjbdt`,
   refined model): `RUNBOOK_vfe_peak_ml-DETAIL-steps-131-133.md`
+- Steps 134–136, smooth `ASSUMED` thermal profile, matched-frame higher-order ODE benchmark (critically damped
+  2nd-order RLC `ρ_{L/C} = 0.25` optimum vs nonlinear MLCC `C(V)`), granular `0× → 20×` KCL morphing (`0/420`
+  failures), 8 `300 dpi` descriptive-variable `pdflatex` equation cards + 5-page standalone spec & literature audit PDF
+  (`waveform_morphing_math_spec.pdf`), and live Google Doc Tabs 6–8 sync + Tab 8 Section 6 (`References, Verbatim
+  Citations & Motivation Audit` + Table 5): `RUNBOOK_vfe_peak_ml-DETAIL-steps-134-136.md`
 
 The card, `RUNBOOK_vfe_peak_ml.md`, holds only steps 1, 70, 86, 87, 95 and 96: the chain that rebuilds and checks
 today's candidate, `v2.4-merged` (Conventions).
@@ -119,15 +124,6 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
 
 ## Changelog
 
-- 2026-11-23 — Steps 59–62 added (new detail file `…-steps-59-62.md`): decoupled guard flags (`card_guard_flags`,
-  separate `ml_guard_flags` and `finder_guard_flags` columns) and localized B1/Tower-1 scaling augmentation in
-  `lvr-tester-mlpm`; Peak Model v1.2 retrained on `lxplus-gpu.cern.ch` (`LCG_110_cuda`, Tesla T4) over 432 EOS
-  runs (`00449..00932`, 8,684 shots, strictly holding out `{00876, 00882, 00905, 00920}` and `00933..00936`);
-  NumPy=PyTorch closure (`0` differ / 1,772 val shots), `ml_validate.py` gates pass, blind 20/20 recovery on
-  `00905`/`00882`/`00920` and 20/20 `A1_B1_reversed` on `00876`; v1.2 weights (`sha256 83ee8b2c3b722e59...`) and
-  fixture shipped into `lvr-tester-mlpm` (47/47 pytest pass); `wf_v12_short.png` and 30-page Metropolis deck
-  `talk/outputs/lvr_peak_ml_v1_2_slides.pdf` built with slide numbers, ML strategy, and CR/VR background visuals.
-  Four conventions, five gotchas.
 - 2026-11-24 — Steps 63–67 added (new detail file `…-steps-63-67.md`): stock-finder-only 10 V histograms
   (`diagnostics/plot_finder_histograms_10v.py`), discrete-day date trend (`diagnostics/plot_date_trend_slide.py`),
   `conf >= 0.5` P01/P02 filter + 99-panel Backup discrepancy gallery (`diagnostics/plot_discrepancy_backup.py`),
@@ -283,6 +279,18 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   Tab 8 (`t.s0lql8mpjbdt`, refined model, `3T/5F`, `40/40`), all PDF previews inspected. Conventions updated (8 tabs),
   +3 gotchas. Steps index: twenty-six files; card unchanged; oldest active changelog line (2026-11-21, steps 56–58
   completion) moved to archive. Docs-only push to GitHub.
+- 2026-12-03 — Steps 134–136 added (new detail file `…-steps-134-136.md`): smooth `ASSUMED` `T(t)` cycle (`t_eq`
+  `54.59` vs `65.24 h`, re-calibrated `20×` log shift `+1.77%`), matched-frame 420-row higher-order ODE benchmark
+  (`m17_phase3_higher_order_and_morph.py`: critically damped 2nd-order RLC `ρ_{L/C} = 0.25` cuts single-`ΔC/C` B1
+  spread `1.24% → 0.53%` and lifts KCL gain `81.45% → 85.64%`; nonlinear `C(V)` modest; all orders converge to
+  `86.82–86.96%` under `V-dep.+Batch`), granular `0× → 20×` KCL morphing (`0/420` failures), 8 `300 dpi`
+  descriptive-variable `pdflatex` equation cards + 5-page standalone math & verbatim-citation PDF
+  (`waveform_morphing_math_spec.pdf`, literature review confirming Arrhenius log as nominal 1-point MLCC model and
+  `N^0.5` as worst-case stress ceiling), and live Google Doc sync (`sync_descriptive_vars_tabs678.py`, `gdoc_math_clean.py`
+  zero-tofu guard, Tab 8 Section 6 + Table 5 appended at `--index 19490`; Tabs 1–5 `0` AST diffs, Tab 6 `151/151`,
+  Tab 7 `34/34`, Tab 8 `84/84`, PDF visual QA clean, zero restricted-name hits). History (+2), conventions (+1, +1
+  tightened), gotchas (+4). Steps index: twenty-seven files; card unchanged; oldest active changelog line (2026-11-23,
+  steps 59–62) moved to archive. Docs-only push to GitHub.
 
 ## Changelog (archive)
 
@@ -382,3 +390,12 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   tester GUI, stored answers win, label names unique across reports), two tightened (P0-window edge rounded
   as the finder table stores it; `tester_model_b_check_unrounded.*` kept as baseline); the edge-rounding
   gotcha gets its tell; new gotcha on `\code{}` dropping spaces.
+- 2026-11-23 — Steps 59–62 added (new detail file `…-steps-59-62.md`): decoupled guard flags (`card_guard_flags`,
+  separate `ml_guard_flags` and `finder_guard_flags` columns) and localized B1/Tower-1 scaling augmentation in
+  `lvr-tester-mlpm`; Peak Model v1.2 retrained on `lxplus-gpu.cern.ch` (`LCG_110_cuda`, Tesla T4) over 432 EOS
+  runs (`00449..00932`, 8,684 shots, strictly holding out `{00876, 00882, 00905, 00920}` and `00933..00936`);
+  NumPy=PyTorch closure (`0` differ / 1,772 val shots), `ml_validate.py` gates pass, blind 20/20 recovery on
+  `00905`/`00882`/`00920` and 20/20 `A1_B1_reversed` on `00876`; v1.2 weights (`sha256 83ee8b2c3b722e59...`) and
+  fixture shipped into `lvr-tester-mlpm` (47/47 pytest pass); `wf_v12_short.png` and 30-page Metropolis deck
+  `talk/outputs/lvr_peak_ml_v1_2_slides.pdf` built with slide numbers, ML strategy, and CR/VR background visuals.
+  Four conventions, five gotchas.

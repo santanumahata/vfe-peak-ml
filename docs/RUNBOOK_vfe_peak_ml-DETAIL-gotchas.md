@@ -390,3 +390,27 @@
   **Fix:** use balanced `2 × 2` grids (`11.4 × 9.8 in`) for 4-card continuous `P0, A1, B1` figures and split 2-column
   waveform composites to 2 cards per figure (`11.4 × 9.4 in`, `~1.6:1` per panel), with `~2.0:1` (`10.8 × 5.4 in`) for
   two-panel summary charts.
+- **Symptom:** Unicode subscript/superscript letters in Google Docs (`ₖ` `U+2096`, `ᵐ` `U+1D50`) render as empty tofu
+  boxes (`▯`) in exported PDFs (steps 135–136).
+  **Cause:** Roboto in Google Docs lacks the Phonetic Extensions / extended Subscripts Unicode blocks
+  (`U+2095–U+209C`, `U+1D2C–U+1D6A`).
+  **Fix:** replace extended sub/superscripts with parenthesized ASCII labels (`(conv)`, `(ΔT to the −m power)`) in
+  `scratch/gdoc_math_clean.py` and fail-fast on `TOFU_GLYPH_RE = re.compile(r"[\u2095-\u209C\u1D2C-\u1D6A]")` before
+  upload and in `scratch/verify_tabs678.py`.
+- **Symptom:** running `gdocs mutate batch DOC --tab <ID> -f append.json` without `--index` inserts the new section at
+  the **top** of the tab instead of appending at the end (step 136).
+  **Cause:** `gdocs mutate batch` defaults to `--index 1`.
+  **Fix:** inspect live `body.content[-1].endIndex` via `gdocs readonly read ... --json` and pass
+  `--index $((endIndex - 1))` (e.g., `--index 19490` for Tab 8 Section 6).
+- **Symptom:** feeding raw scope-time `after_vin` alongside midpoint-referenced `after_lm` into the higher-order ODE
+  sweep (step 134) introduces an artificial `~0.045 ms` Batch-2 frame offset that biases the RLC `ρ_{L/C}` optimum.
+  **Cause:** Tower-2 `LVR5B-0001` jumps `−0.15 ms` in Batch 2, shifting midpoint-referenced `after_lm` relative to
+  unshifted raw scope-time `after_vin`.
+  **Fix:** benchmark higher-order ODE orders in matched-frame `before_vin` (exact round-trip `< 10⁻⁸ ms`), cleanly
+  isolating the unimodal critically damped `ρ_{L/C} = 0.25` optimum.
+- **Symptom:** long single-line `pdflatex` `standalone` `gather*` equation cards clip on the right border, and double-quoted
+  inline shell commands expand `$V_` / `$C(` inside matplotlib/LaTeX strings (steps 134–135).
+  **Cause:** `standalone` tight-crops to the page box without auto-wrapping long math lines, and bash expands `$VAR`
+  inside `"..."` strings.
+  **Fix:** wrap long lines across aligned rows inside `{\small ...}` and visually inspect every `300 dpi` PNG before
+  upload; always wrap inline Python snippets containing `$` in single-quoted heredocs (`<<'PY'`).

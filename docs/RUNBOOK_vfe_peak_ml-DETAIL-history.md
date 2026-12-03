@@ -134,3 +134,28 @@ ASSUMED 10-cycle `25 → 80 → 25 °C` profile (`90 h`) with non-monotone `shif
 capped P0 window, cutting `A1–B1` RMSE by `76–79%` at `r = 0.5` (`68–76%` at `r = 0.1`, where `Vin(t)` round-trip
 error jumps `4–5×`). Step 130 writes local `outputs/real/m17_burnin_rc/summary.md` and adds verified Tab 6
 (`t.wf7g3n7e5u7`, 6 tables, 16 visually inspected plots, `105/105` live checks, `0` AST diffs on Tabs 1–5).
+
+Steps 131–133 (2026-12-02) extend the m17 forward study and expand the private Google Doc to eight tabs. Step 131 adds
+a local CircuiTikZ enable-RC + pipeline schematic, attaches bottom `After / Pred` ratio strips to balanced 2-card and
+`2×2` `P0, A1, B1` overlays, and projects all `105` burn-in cards to `10×` (`900 h`) and `20×` (`1,800 h`) under the
+`ASSUMED` trapezoid thermal profile. Step 132 audits Phase-3 residuals across all `420` rows, uncovering two discrete
+production burn-in batches (`2026-11-05 → 20` `n = 56` vs `2026-11-11 → 26` `n = 49`) that resolve both the Tower-2
+step (`p = 1.3e-18`) and genuine Card-A shift split (`p = 1.2e-14`), shows pre-burn-in scope covariates carry zero
+within-batch LOO skill (`R² < 0`), and introduces voltage-dependent `ΔC/C(V)` + exact Kirchhoff additive pulse
+superposition (raising LOO `A1–B1` gain to `81.0–85.1%` with `0/420` `20×` failures while proving the `12 V` `+5.7%`
+B1 surge is intrinsic). Step 133 updates Tab 6 to v4 (`8T/28F`) and creates verified Tab 7 (`20×`, `t.oem4ehmb79v5`)
+and Tab 8 (refined model, `t.s0lql8mpjbdt`).
+
+Steps 134–136 (2026-12-02 to 2026-12-03) complete the higher-order ODE sensitivity tests, smooth thermal-profile check,
+rendered LaTeX derivations, and primary literature audit across Tabs 6–8 and a standalone PDF. Step 134 verifies
+2nd-order RLC and nonlinear MLCC `C(V)` solvers to `< 10⁻¹⁰ V` in matched-frame `Vin`, shows smooth logarithmic-rise /
+exponential-cool `T(t)` shifts re-calibrated `20×` Arrhenius scaling by only `+1.77%` (`1.7413×` vs `1.7110×`), finds a
+critically damped 2nd-order RLC (`ρ_{L/C} = 0.25`) sharp optimum under single `ΔC/C` (`B1` spread `1.24% → 0.53%`, KCL
+gain `81.45% → 85.64%`, all ODE orders converging to `86.82–86.96%` under `V-dep.+Batch`), and renders granular
+`0× → 20×` KCL morphing trajectories (`0/420` failures). Step 135 renders 8 `300 dpi` descriptive-variable `pdflatex`
+equation cards and a 5-page standalone spec + verbatim-citation PDF (`waveform_morphing_math_spec.pdf`), backed by a
+literature review establishing Arrhenius logarithmic aging as the nominal 1-point Class-II MLCC model (`N^0.5` kept as
+a worst-case ceiling; KWW stretched exponential flagged for multi-point DC-bias tests). Step 136 syncs all 8 equation
+cards and `30` matching prose/table symbols across Tabs 6–8 with zero raw-LaTeX / zero-tofu enforcement and appends
+Section 6 (`References, Verbatim Citations & Motivation Audit` + Table 5) cleanly at the end of Tab 8 (`--index 19490`,
+Tab 6 `151/151`, Tab 7 `34/34`, Tab 8 `84/84`, Tabs 1–5 `0` AST diffs, PDF previews verified).
