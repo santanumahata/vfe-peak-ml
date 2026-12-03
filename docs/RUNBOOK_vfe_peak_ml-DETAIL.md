@@ -30,7 +30,7 @@ paragraphs go there.
 
 ## Steps
 
-The commands and the expected output of each step are in twenty-seven files:
+The commands and the expected output of each step are in twenty-eight files:
 
 - Steps 1–9, archive, dataset, training, report: `RUNBOOK_vfe_peak_ml-DETAIL-steps-01-09.md`
 - Steps 10–16, tester, finder comparison, replay, limits: `RUNBOOK_vfe_peak_ml-DETAIL-steps-10-16.md`
@@ -110,6 +110,11 @@ The commands and the expected output of each step are in twenty-seven files:
   failures), 8 `300 dpi` descriptive-variable `pdflatex` equation cards + 5-page standalone spec & literature audit PDF
   (`waveform_morphing_math_spec.pdf`), and live Google Doc Tabs 6–8 sync + Tab 8 Section 6 (`References, Verbatim
   Citations & Motivation Audit` + Table 5): `RUNBOOK_vfe_peak_ml-DETAIL-steps-134-136.md`
+- Steps 137–139, Phase-4 literature-driven extrapolation tests (shelf-age/`E_a` + `%/dec`, 105-card KWW `0× → 20×` KCL
+  morphing, `bench_15d` & 420-row LOO RK4 opposite-sign `Δκ_bias` falsification, paired `2×/3×` & `150 °C` de-aging
+  power), per-model `3 × 2` Before/After/Predicted overlays + 2 Tab 9 equation cards, and verified private Google Doc
+  Tab 9 (`t.fgttkdqso1dd`, strict 3-part layout, plain-English Section 1, `76/76` checks, Tabs 1–8 `0` diffs):
+  `RUNBOOK_vfe_peak_ml-DETAIL-steps-137-139.md`
 
 The card, `RUNBOOK_vfe_peak_ml.md`, holds only steps 1, 70, 86, 87, 95 and 96: the chain that rebuilds and checks
 today's candidate, `v2.4-merged` (Conventions).
@@ -124,13 +129,6 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
 
 ## Changelog
 
-- 2026-11-24 — Steps 63–67 added (new detail file `…-steps-63-67.md`): stock-finder-only 10 V histograms
-  (`diagnostics/plot_finder_histograms_10v.py`), discrete-day date trend (`diagnostics/plot_date_trend_slide.py`),
-  `conf >= 0.5` P01/P02 filter + 99-panel Backup discrepancy gallery (`diagnostics/plot_discrepancy_backup.py`),
-  headless v1.2 Operator GUI screenshot capture (`diagnostics/capture_gui_v12.py` on run `00729`), live CPU inference
-  benchmark (`scratch/bench_inference_v12.py`: `7.2 ms/shot` 1-core vs `756 ms/shot` stock finder), and final 39-page
-  deck `talk/outputs/burnin_and_ml_peak_finding_santanu.pdf` (ML-free Part 1, `A1/B1/A2/B2` wording, `bump.png`
-  Part 2 opener). Two conventions, five gotchas.
 - 2026-11-25 — Steps 68–74 added (new detail file `…-steps-68-74.md`): Nov 23–24 EOS pull (`00937..01095`, 153
   `incoming_A` + 2 `bench_check`, bringing fresh cards to `n=494/496`); voltage-aware Peak Model v2.0 (`I + Vin`,
   `format_version: 2`, 3-channel `card_features`/`p0_features`, Ohm's-law pseudo `Vin`, absent-Tower-1 & all-absent
@@ -291,6 +289,15 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   Tab 7 `34/34`, Tab 8 `84/84`, PDF visual QA clean, zero restricted-name hits). History (+2), conventions (+1, +1
   tightened), gotchas (+4). Steps index: twenty-seven files; card unchanged; oldest active changelog line (2026-11-23,
   steps 59–62) moved to archive. Docs-only push to GitHub.
+- 2026-12-03 — Steps 137–139 added (new detail file `…-steps-137-139.md`): Phase-4 literature extrapolation tests
+  (`m17_phase4_lit_extrapolation_tests.py`: shelf-age/`E_a` `%/dec` check, 105-card 10 V KWW `0× → 20×` KCL morphing
+  with `0/105` failures and `3.75 A` flat ceiling vs `4.17 A` under `N^0.5`, `bench_15d` age inversion & 420-row LOO
+  RK4 opposite-sign `Δκ_bias` falsification, paired `2×/3×` `n_5σ = 2–6` & `150 °C` de-aging `15.0σ–18.8σ`), per-model
+  `3 × 2` overlays (`m17_phase4_per_model_overlays.py`: `LVR5A-00228` `90.42%` & `LVR5A-01303` `81.28%` 1× LOO gain) +
+  2 Tab 9 equation cards (`m17_compile_tab9_equations.py`), and private Google Doc Tab 9 (`t.fgttkdqso1dd`, strict
+  3-part layout, plain-English Section 1, `76/76` live checks, Tabs 1–8 `0` AST diffs, 11-page PDF QA clean). History
+  (+1), conventions (+2 tightened), gotchas (+3, +1 tightened). Steps index: twenty-eight files; card unchanged; oldest
+  active changelog line (2026-11-24, steps 63–67) moved to archive. Docs-only push to GitHub.
 
 ## Changelog (archive)
 
@@ -399,3 +406,10 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there.
   fixture shipped into `lvr-tester-mlpm` (47/47 pytest pass); `wf_v12_short.png` and 30-page Metropolis deck
   `talk/outputs/lvr_peak_ml_v1_2_slides.pdf` built with slide numbers, ML strategy, and CR/VR background visuals.
   Four conventions, five gotchas.
+- 2026-11-24 — Steps 63–67 added (new detail file `…-steps-63-67.md`): stock-finder-only 10 V histograms
+  (`diagnostics/plot_finder_histograms_10v.py`), discrete-day date trend (`diagnostics/plot_date_trend_slide.py`),
+  `conf >= 0.5` P01/P02 filter + 99-panel Backup discrepancy gallery (`diagnostics/plot_discrepancy_backup.py`),
+  headless v1.2 Operator GUI screenshot capture (`diagnostics/capture_gui_v12.py` on run `00729`), live CPU inference
+  benchmark (`scratch/bench_inference_v12.py`: `7.2 ms/shot` 1-core vs `756 ms/shot` stock finder), and final 39-page
+  deck `talk/outputs/burnin_and_ml_peak_finding_santanu.pdf` (ML-free Part 1, `A1/B1/A2/B2` wording, `bump.png`
+  Part 2 opener). Two conventions, five gotchas.

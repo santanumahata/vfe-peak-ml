@@ -339,17 +339,19 @@
   `diagnostics/validate_v24_hump_state.py:85`). The 8 references are fitted on m8 training windows only (410 `before` +
   35 `after` runs; 5 trimming rounds at `chi2.ppf(0.975, 3)`, Mahalanobis distance capped at `10.0`).
 - **Private Google Doc & Slides structure and verification protocol (2026-12-02, updated 2026-12-03).** The private
-  Google Doc (`1B4kiszSeVJCEgZ-uVWE8j32jISC4ntREFed-50KERE8`, 8 tabs: `t.0` Tab 1 report, `t.s2z0078fs0km` Tab 2 20%
+  Google Doc (`1B4kiszSeVJCEgZ-uVWE8j32jISC4ntREFed-50KERE8`, 9 tabs: `t.0` Tab 1 report, `t.s2z0078fs0km` Tab 2 20%
   6-model audit, `t.n8mufxadfja8` Tab 3 ripple-shape, `t.k72t4l728sy5` Tab 4 retests & dip rule, `t.wjw1v2x1f5mp` Tab 5
   all hollow-marker waveforms, `t.wf7g3n7e5u7` Tab 6 burn-in shifts, RC capacitance & forward model [`8T / 3 eqs / 28F`],
   `t.oem4ehmb79v5` Tab 7 `20×` burn-in extrapolation [`2T / 2 eqs / 6F`], `t.s0lql8mpjbdt` Tab 8 refined forward model,
-  superposition & references [`5T / 3 eqs / 10F`]) and private Google Slides deck
-  (`1ag468ZSz-IxeugVCFx4ZSWEMRLUaM4BMTuB3346MEGo`, 22 slides, Appendix `slide_1796126057200485540_264` kept last as
-  `21/21`) stay private with no sharing changes. Every Doc write passes `--tab <TAB_ID>` (plus `--index $((endIndex - 1))`
-  for surgical end-of-tab appends), saves full pre/post JSON snapshots, AST-diffs untouched tabs/slides (separating
-  signed `contentUri`/`contentUrl` rotations), verifies every live table row/caption/equation card/image width (`468 pt`),
-  runs clean-text + zero-raw-LaTeX + zero-tofu (`TOFU_GLYPH_RE` in `scratch/gdoc_math_clean.py`) audits (first-person
-  singular, zero internal paths/scripts/forbidden tokens), and visually inspects exported PNG/PDF previews.
+  superposition & references [`5T / 3 eqs / 10F`], `t.fgttkdqso1dd` Tab 9 literature review & extrapolation tests
+  [`6T / 2 eqs / 6F`, strict 3-part `Literature Review → Extrapolation & Equations → Plots` order + plain-English term
+  definitions in Section 1]) and private Google Slides deck (`1ag468ZSz-IxeugVCFx4ZSWEMRLUaM4BMTuB3346MEGo`, 22 slides,
+  Appendix `slide_1796126057200485540_264` kept last as `21/21`) stay private with no sharing changes. Every Doc write
+  passes `--tab <TAB_ID>` (plus `--index $((endIndex - 1))` for surgical end-of-tab appends), saves full pre/post JSON
+  snapshots, AST-diffs untouched tabs/slides (separating signed `contentUri`/`contentUrl` rotations), verifies every
+  live table row/caption/equation card/image width (`468 pt`), runs clean-text + zero-raw-LaTeX + zero-tofu
+  (`TOFU_GLYPH_RE` in `scratch/gdoc_math_clean.py`) audits (first-person singular, zero internal paths/scripts/forbidden
+  tokens), and visually inspects exported PNG/PDF previews.
 - **Burn-in shift references and `ASSUMED` enable-RC / thermal-profile parameters (2026-12-02).** Because 15-day
   bench checks (`bench_15d`, steps 125–128) show that the fixed Tower-2 card `LVR5B-0001` drifts earlier in raw scope
   time (`A2 −0.089 ms`, `B2 −0.128 ms`, `B2 − A2 −0.033 ms`) while bench Tower-1 stays near zero (`+0.020 /
@@ -357,12 +359,15 @@
   the reference-free intra-card gap `B1 − A1`. Without an enable-circuit schematic or burn-in oven log, every circuit
   constant (`r`, `δ`, `R_k`, charging start `t_0`) and thermal/aging constant (`T(t) ≤ 80 °C`, `E_a`, `t_0`, `m`) is
   explicitly labeled `ASSUMED`.
-- **Extrapolation model roles & descriptive math notation across Tabs 6–8 (2026-12-03).** Based on the Class-II MLCC
+- **Extrapolation model roles & descriptive math notation across Tabs 6–9 (2026-12-03).** Based on the Class-II MLCC
   and SMD resistor reliability literature (Plessner 1956; Schulze & Ogino 1988; Tsurumi et al. 2005/2008; Genenko et al.
-  2015; Teverovsky / NASA NEPP; JEDEC JEP122; Vishay Doc. 28809), smooth-`T(t)` Arrhenius logarithmic aging
-  `ln(1 + t_eq/t_0)` is the nominal 1-point extrapolation model, `N^0.5` is retained strictly as an uncalibrated
-  worst-case stress ceiling, and KWW stretched-exponential relaxation is deferred until a `2×`/`3×` duration test
-  resolves curvature. All 8 locally compiled `300 dpi` `pdflatex` equation cards, the 5-page standalone spec PDF
-  (`outputs/real/m17_burnin_rc/equations/waveform_morphing_math_spec.pdf`), and Tabs 6–8 prose/tables use aligned
-  self-describing variable names (`V_en`, `τ_conv`, `M_burn`, `t_cut,0..3`, `ρ_{L/C}`, `κ_bias`, etc.) with inline
-  `Symbols:` keys and explicit `ASSUMED` tags.
+  2015; Teverovsky / NASA NEPP; Prokopowicz & Vaskas 1969; JEDEC JEP122; Vishay Doc. 28809), smooth-`T(t)` Arrhenius
+  logarithmic aging `ln(1 + t_eq/t_{0,eq})` (with room-temperature shelf age `t_pre` mapped onto the `80 °C` Arrhenius
+  clock via `AF(80 °C / 25 °C)`) is the nominal 1-point extrapolation model, `1×`-anchored KWW stretched-exponential
+  relaxation `S_∞[1 − (1 − 1/S_∞)^(M^β)]` maps the powered DC-bias / finite-saturation envelope (`S_∞ → ∞, β = 0.5`
+  recovers `N^0.5`), and `N^0.5` is retained strictly as an uncalibrated worst-case stress ceiling pending a `2×`/`3×`
+  paired test (`n = 2–6` cards at `2×` reach `5σ` across major models; `1` sacrificial card at `150 °C` de-aging gives
+  `15.0σ–18.8σ`). All 10 locally compiled `300 dpi` `pdflatex` equation cards (8 on Tabs 6–8 + 2 on Tab 9), the 5-page
+  standalone spec PDF (`outputs/real/m17_burnin_rc/equations/waveform_morphing_math_spec.pdf`), and Tabs 6–9 prose and
+  tables use aligned self-describing variable names (`V_en`, `τ_conv`, `M_burn`, `t_cut,0..3`, `ρ_{L/C}`, `κ_bias`,
+  `t_pre`, `S_∞`, etc.) with inline `Symbols:` keys and explicit `ASSUMED` tags.

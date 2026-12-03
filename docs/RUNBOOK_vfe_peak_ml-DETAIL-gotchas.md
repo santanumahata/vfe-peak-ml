@@ -371,10 +371,13 @@
   **Fix:** report both `(r = 0.5, δ = 1.0 ms)` and `(r = 0.1, δ = 1.0 ms)` together with their `σ_dcc`, control
   scatter, and `|roundtrip|` diagnostics, and state explicitly that `p0_window` gain reflects `A1`'s rising edge
   rather than P0-hump shape fidelity.
-- **Symptom:** `gdocs mutate create-tab` fails with `Error 400: Invalid requests[0].addDocumentTab: The tab title cannot
-  be longer than 50 characters` (step 133).
-  **Cause:** the Google Docs Tabs API enforces a hard 50-character cap on `tabProperties.title`.
-  **Fix:** keep every tab title `≤ 50` characters (e.g., `"Refined Forward Model & Superposition"`, 37 chars).
+- **Symptom:** `gdocs mutate create-tab` fails either with `accepts 1 arg(s), received 2` when the tab title is passed
+  positionally, or with `Error 400: Invalid requests[0].addDocumentTab: The tab title cannot be longer than 50
+  characters` (steps 133, 139).
+  **Cause:** the CLI takes the title via `--title` (not as a second positional argument), and the Google Docs Tabs API
+  enforces a hard 50-character cap on `tabProperties.title`.
+  **Fix:** pass `gdocs mutate create-tab DOC_ID --title "<TITLE>" --index <N>` with every tab title `≤ 50` characters
+  (e.g., `"Refined Forward Model & Superposition"`, 37 chars; `"Literature Review & Extrapolation Tests"`, 39 chars).
 - **Symptom:** in Kirchhoff additive pulse decomposition (`scratch/m17_phase3_refined.py`, step 132), placing the
   post-B1 partition cut `t_c3` at `0.5 × (B1 + A2)` introduces an artificial `~2.3 A` flat shelf when `B1` is shifted
   left on cards with narrow `B1–A2` spacing (e.g. `LVR5A-01303`), degrading LOO `A1–B1` gain from `81–85%` to `70–75%`.
@@ -414,3 +417,21 @@
   inside `"..."` strings.
   **Fix:** wrap long lines across aligned rows inside `{\small ...}` and visually inspect every `300 dpi` PNG before
   upload; always wrap inline Python snippets containing `$` in single-quoted heredocs (`<<'PY'`).
+- **Symptom:** `gdocs mutate sed` truncates replacement text containing escaped slashes (`Before \/ After \/ Predicted`
+  writes literal `Before \`), and switching delimiter to `|` fails with `unknown sed command` (step 139).
+  **Cause:** `gdocs mutate sed` splits strictly on `/` without honoring `\/` escapes and does not support alternate sed
+  delimiters.
+  **Fix:** whenever find or replacement text contains `/`, use `gdocs mutate batch DOC_ID --tab <ID> -f fix.json` with
+  `[{"op": "replace", "find": "...", "text": "..."}]` (exact keys `"find"` and `"text"`, not `"old"`/`"new"`).
+- **Symptom:** pre-upload clean-text audit (`FORBIDDEN_PRONOUN_RE` matching `\bus\b` case-insensitively in
+  `scratch/build_tab9_m17_lit_tests.py`, step 139) rejects the historical citation `"US Army ECOM"`.
+  **Cause:** the case-insensitive first-person-plural guard `\bus\b` matches the unpunctuated country acronym `"US"`.
+  **Fix:** write `"U.S. Army ECOM"` in prose and tables so the pronoun guard stays strict without false hits.
+- **Symptom:** Phase-4 scripts hit `KeyError: 'B1|A1'` on `shift_summary.json`, a dict-unpack error on
+  `m17_phase3_forward.read_phase2`'s `rc_rows`, or a `2.8e-6 A` cross-check mismatch against `refined_per_card.csv`
+  (steps 137–138).
+  **Cause:** `"B1|A1"` is nested under `shift_summary["floors_all_voltages"]["B1|A1"]`, `read_phase2` returns `rc_rows`
+  keyed as `(card, vin, landmark) -> row_dict` (not a list of dicts), and `refined_per_card.csv` rounds RMSE values to
+  5 decimal places (`1.20037` vs `1.200367`).
+  **Fix:** read `sh_sum["floors_all_voltages"]["B1|A1"]`, iterate `rc_rows.items()`, and cross-check `1×` LOO RMSE
+  against `refined_per_card.csv` with a `1e-5 A` tolerance.

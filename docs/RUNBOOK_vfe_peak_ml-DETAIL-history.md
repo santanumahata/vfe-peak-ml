@@ -159,3 +159,18 @@ a worst-case ceiling; KWW stretched exponential flagged for multi-point DC-bias 
 cards and `30` matching prose/table symbols across Tabs 6–8 with zero raw-LaTeX / zero-tofu enforcement and appends
 Section 6 (`References, Verbatim Citations & Motivation Audit` + Table 5) cleanly at the end of Tab 8 (`--index 19490`,
 Tab 6 `151/151`, Tab 7 `34/34`, Tab 8 `84/84`, Tabs 1–5 `0` AST diffs, PDF previews verified).
+
+Steps 137–139 (2026-12-03) execute the Phase-4 literature-driven extrapolation tests, build dedicated per-model
+Before/After/Predicted waveform overlays, and add verified Tab 9 to the private Google Doc. Step 137 maps room-temp
+shelf age `t_pre` onto the `80 °C` Arrhenius clock (showing `t_pre = 1 d` puts both `A1` `1.14%/dec` and `B1`
+`2.33%/dec` inside zero-bias X7R `1.0–2.5%/dec`, whereas `180 d` requires an unphysical `18.71%/dec`), propagates six
+`1×`-anchored logarithmic, KWW stretched-exponential, and `N^0.5` models across all `105` `10 V` cards via KCL
+superposition (`0/105` failures; peak inrush stays flat at `3.75 A` for all physical log/KWW models and climbs to
+`4.17 A` exclusively under `N^0.5`), checks `bench_15d` room-temp aging (`44.1 d` plausible for Tower-1 vs `7.6 d`
+unphysical for Tower-2 `LVR5B-0001`), falsifies a uniform aged dielectric `Δκ_bias` via opposite-sign 420-row LOO RK4
+fits (`A1 −0.0089/−0.0102` vs `B1 +0.0075 V⁻¹`), and quantifies paired `2×/3×` discrimination (`n = 2–6` cards at `2×`,
+`n = 1–3` at `3×`) plus single-card `150 °C` de-aging (`15.0σ–18.8σ`). Step 138 builds `3 × 2` per-model Before/After/
+Predicted overlays on held-out `LVR5A-00228` (`90.42%` `1×` LOO gain) and `LVR5A-01303` (`81.28%` gain, `< 1e-5 A` vs
+`refined_per_card.csv`) plus 2 `300 dpi` Tab 9 `pdflatex` equation cards. Step 139 creates and verifies Tab 9 v4
+(`t.fgttkdqso1dd`, `Literature Review & Extrapolation Tests`, strict 3-part layout `Literature Review → Extrapolation &
+Equations → Plots`, plain-English Section 1, `76/76` live checks, Tabs 1–8 `0` AST diffs, 11-page PDF preview clean).
