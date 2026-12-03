@@ -188,4 +188,8 @@ with `ASSUMED` tags and swapped them in place at `468 pt`. I reworded `N^0.5` fr
 rewrote Tab 4 Family A: the dead DigiKey "KEMET" link became KEMET datasheets (X5R `5.0 %`, Y5V `7.0 %` maximum), X7R
 `1–2.5 %/dec` is now tied to Knowles, ATC, Johanson and Vishay, and "`E_a ≈ 0.5–0.9 eV`" became Mason 1955 (`≈ 0.82
 eV`, two temperatures) plus the `0.4–1.1 eV` review range, with no `E_a` found for DC-bias drift; `[26]`–`[27]` were
-added. The same stale links remain in Tab 3 and elsewhere in Tab 4.
+added. A last pass fixed the rest: the Tab 3 KEMET quote is real but comes from KEMET's F3101 leaded-MLCC
+catalog, not a DigiKey article; the TDK quote comes from TDK's Electronics ABC page, not a "technical guide"; the
+Johanson quote now matches its source; Genenko et al. (2015), a PZT/BNT/KNN review, no longer backs the DC-bias
+two-stage claim, which now rests on Tsurumi et al. (2005, 2008) as they state it; and the dead TDK links point at
+live pages.

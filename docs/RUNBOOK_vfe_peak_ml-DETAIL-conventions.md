@@ -384,4 +384,8 @@
   study (cracks change capacitance and DF only slightly) and is not cited as aging literature. Equation cards, the
   `References (Eq. N)` lines under them, and the Tab 4 bibliography `[18]`–`[27]` follow the same rule. For aging
   `E_a` the only direct BaTiO₃ value is Mason 1955 (`≈ 0.82 eV`, two temperatures); the `0.4–1.1 eV` spread is a
-  review range (Vorotiahin et al. 2020); no `E_a` is published for X7R DC-bias drift as far as I found.
+  review range (Vorotiahin et al. 2020); no `E_a` is published for X7R DC-bias drift as far as I found. A verbatim
+  quote must match the opened source text character for character; trims are marked (`[H]igh`, `...`, `[sic]`),
+  tables are reported outside the quote marks, and the attribution names the document the text was read in. The
+  DC-bias two-stage picture is cited to Tsurumi et al. (2005, 2008) only; Genenko et al. (2015) is cited only for
+  ferroelectric (PZT/BNT/KNN) aging and fatigue mechanisms.

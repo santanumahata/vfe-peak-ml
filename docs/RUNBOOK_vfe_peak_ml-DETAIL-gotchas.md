@@ -385,3 +385,11 @@
   **Cause:** `m17_build_capacitance_tables_and_eq.py` `main()` rebuilds the tables and summary before compiling the card.
   **Fix:** call only `compile_equation_card('eq_tab9_capacitance_inversion_and_extrap', CAPACITANCE_EQ_TEX)` through
   `python -c` with `scratch/` on `sys.path`.
+- **Symptom:** checking a cited source returns HTTP 403 (TDK `product.tdk.com` and `tdk.com/en/tech-mag`, Springer,
+  ScienceDirect, DigiKey) to `curl` and WebFetch, and on TDK Electronics ABC pages the browser's page-text read shows
+  only the "Key Takeaways" summary, not the quoted sentence (step 142).
+  **Cause:** bot blocking on those hosts; the TDK article body sits in collapsed sections that visible-text readers
+  skip.
+  **Fix:** open the page in the in-app browser and search
+  `document.documentElement.textContent.replace(/\s+/g,' ')` for the quoted words; for paywalled papers use the
+  Crossref abstract or an open copy and mark anything unread `UNVERIFIED`; never take a search snippet as the text.

@@ -294,7 +294,9 @@ which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`.
   → `ASSUMED` worst-case reference, Vishay/NEPP/`[9]`/Test 3A fixes; verifier: links `18 / 9 / 36 / 134`, `62` images,
   `25` tables, Tab 5 byte-identical). Step-137 Expect rewritten from Tab 4 Tables 6–7. Conventions (+1, 1 rewritten),
   gotchas (+5, 1 tightened). Family A aging-rate/`E_a` sentence, `[10]` links and `[26]`–`[27]` fixed (Tab 4 links
-  `140`); stale KEMET/TDK links elsewhere in Tabs 3–4 still open. Size-gate split: changelog archive →
+  `140`); then a 13-edit stale-source pass on Tabs 3–4 (KEMET and TDK verbatim quotes re-attributed to their real
+  sources, Johanson quote corrected, Genenko 2015 removed from DC-bias claims, dead links replaced; Tab 4 links
+  `139`). Size-gate split: changelog archive →
   `…-changelog-archive.md`, 12 Google Docs gotchas → `…-gotchas-gdocs.md` (verbatim). Oldest active changelog line
   (2026-11-25, steps 68–74) moved to archive.
 

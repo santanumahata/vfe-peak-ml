@@ -157,6 +157,31 @@ micromamba run -n $ENV python -u scratch/verify_burnin_equation_refs.py > scratc
     `10.1016/j.actamat.2019.11.048`.
 - After the Family A fix (`scratch/verify_burnin_after_kemet_fix.log`): Tab 4 links `97 → 140`, other counts unchanged,
   `=== ALL EQUATION-REFERENCE CHECKS PASSED ===`; PDF pages 3 and 8 visually clean.
-- Still open: the same DigiKey "KEMET" and TDK links in Tab 3 (`2 + 2`) and in Tab 4's intro and literature table
-  (with a second `E_a ≈ 0.5–0.9 eV` cell), the old Murata URL there, the TDK DC-bias guide link in Tab 4, and the
-  Genenko et al. (2015) citation in Family B; none of these was checked or changed.
+- Stale-source pass (13 anchored edits, Tabs 3–4), run after the Family A fix:
+  ```bash
+  gdocs readonly read "$DOC" --comments=false --json > scratch/gdoc_burnin_pre_stale_fix.json
+  micromamba run -n $ENV python scratch/build_stale_source_fix_ops.py
+  gdocs mutate batch "$DOC" --tab t.s0lql8mpjbdt -f scratch/burnin_stale_source_ops/t_s0lql8mpjbdt.json
+  gdocs mutate batch "$DOC" --tab t.fgttkdqso1dd -f scratch/burnin_stale_source_ops/t_fgttkdqso1dd.json
+  micromamba run -n $ENV python -u scratch/verify_burnin_equation_refs.py > scratch/verify_burnin_after_stale_fix.log
+  ```
+  `build_stale_source_fix_ops.py` anchors each edit on its old text, which must occur exactly once in the tab
+  (body and table cells), copies the plain and link text styles from the same paragraph (`fields: "*"`), and writes
+  one raw batch per tab, highest index first. What changed (each source read by me on 2026-12-03):
+  - Tab 3 §6 KEMET quote: re-attributed to KEMET "Application Notes for Multilayer Ceramic Capacitors", "Effect of
+    Time", catalog F3101 MIL-PRF-39014, p. 7 (YAGEO-hosted PDF); the rate table (`C0G None; X7R 2.0%; Z5U 5.0% per
+    decade of time`) sits outside the quote marks. Knowles → AN0006 "Capacitance Ageing of Ceramic Capacitors".
+  - Tab 3 §6 TDK quote: TDK Electronics ABC "Capacitors Part 3 'Ceramic Capacitors [2]'" (`electronics_primer/6`),
+    trim marked `[H]igh`; Johanson quote as printed (`dielectric constant of [sic] capacitance`, `higher k`).
+  - Tab 4 Family B and Table 3 KWW row: Tsurumi 2005/2008 two stages (immediate nonlinear-permittivity drop, "ends
+    before 10 s in this figure", not aging; then 90° domain switching fitted with a KWW-form eq. 1 that saturates);
+    Genenko 2015 removed from every DC-bias claim; `[4]` now describes the review as PZT/BNT/KNN aging and fatigue.
+  - Tab 4 Table 3 log row: `E_a` as in Family A; links KEMET F3101 / Knowles / Murata; mislabelled "TDK / NASA NEPP"
+    link removed. Table 1: C0G row → KEMET "C0G None" + Knowles "Negligible"; Class-II row without Genenko / NEPP.
+  - Tab 4 `[12]`: dead TDK links → TDK "Replacing Electrolytic Capacitor with MLCC" guide (Note 1: DC bias) and the
+    Electronics ABC page.
+- After the stale-source pass (`scratch/verify_burnin_after_stale_fix.log`): links Tab 3 `36` (one-for-one swaps),
+  Tab 4 `139` (`−1`: 13 edits drop Genenko and NEPP links, add Mason and Vorotiahin), images and tables unchanged,
+  Tab 5 byte-identical, `=== ALL EQUATION-REFERENCE CHECKS PASSED ===`; scan of Tabs 1–4 for DigiKey, dead TDK URLs,
+  `faqs/products`, `0.5–0.9 eV`, `Genenko 2015`, `Technical Guide` returns none; the 4 remaining "NASA NEPP" mentions
+  are the corrected crack-screening ones (Family C, `[5]`). PDF pages Tab 3 p16–17, Tab 4 p2–4, p7 visually clean.
