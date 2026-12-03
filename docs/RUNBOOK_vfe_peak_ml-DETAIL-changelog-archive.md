@@ -1,0 +1,132 @@
+# VFE-board QC peak finding (ML) — Runbook (detail): changelog archive
+
+**Main detail:** `RUNBOOK_vfe_peak_ml-DETAIL.md` — holds the 20 most recent changelog lines; older lines move here
+verbatim, appended at the end (oldest first). Split out of the main detail on 2026-12-03 (size gate).
+
+## Changelog (archive)
+
+- 2026-11-09 — Runbook created: toy generator, CNN heat-map model, hybrid and ablation, six
+  run commands, conventions (five peaks, heat-map output, normalisation, independent
+  rise/decay, truth = pulse centre), seven gotchas.
+- 2026-11-10 — P0 placed 10–60 samples ahead of P1; retrained. Added `src/refine.py` (apex
+  reporting + guarded snap), the two tuning sweeps, and the lab deck in `talk/`.
+- 2026-11-10 — Toy labels moved from the pulse centre to the visible apex; invisible-landmark
+  draws redrawn. P0 gross miss 2.3 % → 0.8 %; all-five-within-2 0.876 → 0.768. P0 loss
+  weighting tried first and did nothing; weights left neutral.
+- 2026-11-10 — ±2-sample study on apex labels: target width and training-length sweep
+  (`diagnostics/2026-11-10_sigma_sweep/`) and sub-sample decoding gave nothing better than
+  0.768; oracle readers score 0.569–0.639. On toys the apex is defined to about 3 samples.
+- 2026-11-11 — Real track added: `src/trc.py`, `src/real_data.py`, `src/train_real.py`
+  (U-Net, configurable-depth `PeakUNetN`, transformer, sub-bin readout, seeds),
+  `src/report_real.py`, `diagnostics/real_first_look.py`, `real_hard_cases.py`,
+  `real_sweep_summary.py`; PyYAML added to the env. Settled: finder = raw sample maximum,
+  landmark map P0 = inrush and P1–P4 = A1..B2, run-level split, real data local only.
+- 2026-11-11 — Split into card + detail; consolidated the duplicated Gotchas and Changelog
+  sections; refreshed toy numbers in steps 3–5 to the apex-label run. Pruned gotchas the
+  current code can no longer produce: install log masked by `|| true`, pre-spike window
+  `high - low < 0`, matplotlib `boxplot(labels=)`, `exp` overflow in `spiky_pulse`, hybrid
+  scan-recall ceiling under centre labels, labels on the rising edge. Moved `.trc` header
+  facts (WAVE_ARRAY_1 offset, SPARSING_FACTOR) into Conventions.
+- 2026-11-11 — Step 16 now carries the sweep training loop and the extra-seed re-runs;
+  sweep folder naming added to Conventions.
+- 2026-11-11 — Step 18: PDF gains a model-size page (7 pages) and takes the U-Net folder as
+  a second argument; report model switched from base 16 to base 32 / 4 levels.
+- 2026-11-11 — Step 19 added: full LaTeX write-up (`writeup/make_figures.py`,
+  `writeup/src/vfe_peak_ml_writeup.tex`), real numbers as generated macros. Step 9's
+  hybrid panel y-range fixed (60–85 %; the old 80–92 % left the bars off-axis).
+- 2026-11-11 — Simulated data removed: toy steps 2–11, toy conventions and three toy gotchas
+  dropped, steps renumbered 1–9. P0 redefined from the inrush spike to the peak just before
+  A1 (walking rule); `normalise` moved to `src/model.py`; all models retrained on the new
+  labels.
+- 2026-11-12 — Working copy `~/Documents/vfe_peak_ml/vfe-peak-ml` recorded; step 9 expect
+  updated to the 11-page real-only write-up; P0 decision (rule over network on disagreement)
+  added to Conventions; gotcha for step-2 files lost from `/tmp` at shutdown.
+- 2026-11-12 — Steps 10–14 added: result YAMLs into `data/archive_yaml`, today's finder vs the
+  network (`diagnostics/finder_vs_ml.py`), tester GUI on the laptop, replay folder
+  (`diagnostics/make_replay_run.py`), replay GUI with side-by-side plots and the per-peak
+  review strip. Step 8 takes the YAML root and gains three pages. Conventions: tester branch,
+  `runner_python` fallback, 0.02 ms disagree, review rules, retraining and ONNX, two P0
+  definitions. Four gotchas added; the `/tmp` gotcha now points at step 10.
+- 2026-11-13 — Steps 15–16 added: today's finder on every shot
+  (`diagnostics/finder_all_shots.py`) and the limits-versus-distribution study on the
+  production cards. Conventions: synthetic merges allowed for the merged-peak model, P0 label
+  from the finder's rule for the next model, tester safeguards read-only, limits unchanged.
+  One gotcha added (working copy behind, files only in another folder).
+- 2026-11-13 — Steps 17–21 added: P0 label from the finder, synthetic merged peaks, training
+  on both datasets, finder vs a chosen model, all held-out shots of one test type in the GUI.
+  Conventions for the merged-peak rule, the cut-valley generator, dataset and model folders,
+  pooled replay folders; two gotchas (dataset row count in the comparison, relative replay path).
+- 2026-11-13 — `diagnostics/make_replay_run.py` committed without a default run (`--run` or
+  `--test-type` must be given); the convention that kept it untracked is replaced.
+- 2026-11-15 — Steps 22–24 added: finder vs the cross-fit network on every shot with the review
+  queue (`diagnostics/crossfit_vs_finder.py`), the disputed shots in the GUI in queue order
+  (`make_replay_run.py --all-runs --keep-order`, `idx` in `replay_index.csv`), the
+  candidate-peak figure. Steps 14 and 21 updated for the candidate rule and `idx`.
+  Conventions: my picks as the reference, review queue, candidate peaks, unanswered peak drops
+  the shot, pooled queue folder, `.orig` before editing the tester's uncommitted files. One
+  gotcha added (`\r` in the last CSV column). The detail passed 40 KB, so the Steps section
+  moved verbatim into three per-stage files (`-DETAIL-steps-01-09`, `-10-16`, `-17-24`).
+- 2026-11-16 — Steps 25–31 added in `-DETAIL-steps-25-31.md`: same-candidate check, automatic
+  answers (same candidate, then the P0 rule with the 0.10 A floor), review answers into labels,
+  retraining on them, scoring against the review reference, decision-only GUI folder, review
+  note with TikZ diagrams. Conventions: automatic answers and their operator tags, P0 rule,
+  decision folder, argmax read-out in scoring, TikZ for diagrams; the unanswered-peak
+  convention now records its first run; review rule added to the unsigned steps. No new
+  gotchas: no step failed this session.
+- 2026-11-19 — Steps 32–41 added (new detail file): P0 window background, pseudo P0 windows,
+  P0 finder v2, stock P0 on windows, eye-pick sheets, P0 networks (pseudo only, fine-tuned),
+  P0 scores, small A1–B2 network, P0 study note. Conventions: second exception to "no simulated
+  data", window alignment, P01/P02 naming, visible-apex labels, eye-pick split, unsigned steps
+  extended. Four gotchas (npz re-reads, foot of the rise, pkill, GPU after suspend).
+- 2026-11-19 — Steps 42–43 added (v2 settings study as a script, detailed P0 report); step 41 also
+  runs `writeup.make_p0_report`; steps 34, 38 and 39 expectations updated after v2 got the stock
+  height cap; detail file renamed `…-steps-32-43.md`. Two conventions (v2 height cap, two P0
+  documents), four gotchas (v2 without the cap, `\noalign` after `\input`, `\path` in captions,
+  double rounding).
+- 2026-11-21 — Steps 44–55 added (new detail file `…-steps-44-55.md`, work of 2026-11-20): a pull of new
+  runs from EOS listed, copied and sha256-checked; their dataset; today's finder and the finder's P0 on it;
+  models a and b on every shot (`src/predict_runs.py`); step 22 on new and old shots; agreement
+  (`diagnostics/new_runs_agreement.py`); replay folders for the burn-in pairs; before vs after burn-in
+  (`diagnostics/burnin_shift.py`); summary PDF (`diagnostics/new_runs_report.py`) and detailed report
+  (`writeup/make_new_runs_report.py`, `writeup/src/new_runs_report.tex`). Path options in
+  `finder_all_shots.py`, `make_replay_run.py` and `p0_window.real_windows`; `crossfit_vs_finder.py`
+  takes `in_sample`; `relabel_p0_finder.py` keeps P0 unlabelled on a four-peak shot without a finder
+  P0. Nine conventions, eight gotchas; the `\r` and GPU gotchas tightened.
+- 2026-11-21 — Steps 56–58 added (new detail file `…-steps-56-58.md`): model b inside the tester GUI
+  (`lvr_tester/ml/model_b.py` and `plot_panel.py` on branch `ml-peak-review`; `--no-ml` in
+  `make_replay_run.py`), its check (`diagnostics/tester_model_b_check.py`), one report with all four reports
+  (`writeup/src/lvr_peak_ml_report.tex`). New-runs report: §4 subsections on background and signal in each
+  method and on model b in the tester; date line "updated 21 November"; shared label names renamed. Two gotchas.
+- 2026-11-21 — Record of steps 56–58 completed: overview sentence; three conventions (model b inside the
+  tester GUI, stored answers win, label names unique across reports), two tightened (P0-window edge rounded
+  as the finder table stores it; `tester_model_b_check_unrounded.*` kept as baseline); the edge-rounding
+  gotcha gets its tell; new gotcha on `\code{}` dropping spaces.
+- 2026-11-23 — Steps 59–62 added (new detail file `…-steps-59-62.md`): decoupled guard flags (`card_guard_flags`,
+  separate `ml_guard_flags` and `finder_guard_flags` columns) and localized B1/Tower-1 scaling augmentation in
+  `lvr-tester-mlpm`; Peak Model v1.2 retrained on `lxplus-gpu.cern.ch` (`LCG_110_cuda`, Tesla T4) over 432 EOS
+  runs (`00449..00932`, 8,684 shots, strictly holding out `{00876, 00882, 00905, 00920}` and `00933..00936`);
+  NumPy=PyTorch closure (`0` differ / 1,772 val shots), `ml_validate.py` gates pass, blind 20/20 recovery on
+  `00905`/`00882`/`00920` and 20/20 `A1_B1_reversed` on `00876`; v1.2 weights (`sha256 83ee8b2c3b722e59...`) and
+  fixture shipped into `lvr-tester-mlpm` (47/47 pytest pass); `wf_v12_short.png` and 30-page Metropolis deck
+  `talk/outputs/lvr_peak_ml_v1_2_slides.pdf` built with slide numbers, ML strategy, and CR/VR background visuals.
+  Four conventions, five gotchas.
+- 2026-11-24 — Steps 63–67 added (new detail file `…-steps-63-67.md`): stock-finder-only 10 V histograms
+  (`diagnostics/plot_finder_histograms_10v.py`), discrete-day date trend (`diagnostics/plot_date_trend_slide.py`),
+  `conf >= 0.5` P01/P02 filter + 99-panel Backup discrepancy gallery (`diagnostics/plot_discrepancy_backup.py`),
+  headless v1.2 Operator GUI screenshot capture (`diagnostics/capture_gui_v12.py` on run `00729`), live CPU inference
+  benchmark (`scratch/bench_inference_v12.py`: `7.2 ms/shot` 1-core vs `756 ms/shot` stock finder), and final 39-page
+  deck `talk/outputs/burnin_and_ml_peak_finding_santanu.pdf` (ML-free Part 1, `A1/B1/A2/B2` wording, `bump.png`
+  Part 2 opener). Two conventions, five gotchas.
+- 2026-11-25 — Steps 68–74 added (new detail file `…-steps-68-74.md`): Nov 23–24 EOS pull (`00937..01095`, 153
+  `incoming_A` + 2 `bench_check`, bringing fresh cards to `n=494/496`); voltage-aware Peak Model v2.0 (`I + Vin`,
+  `format_version: 2`, 3-channel `card_features`/`p0_features`, Ohm's-law pseudo `Vin`, absent-Tower-1 & all-absent
+  physics synthesis, `conf_min = 0.50` absence detection) implemented in `lvr-tester-mlpm` (zero `vendor/lvr_scope/`
+  edits) and trained on LXPLUS Tesla T4 (`lxplus905`/`lxplus909`, `LCG_110_cuda`, 583 runs / 11,704 shots via
+  `diagnostics/build_v20_dataset_lxplus.py`); unseen real P0 accuracy `84.6% → 90.0%`, closure `0/2,392` differ,
+  both blind release gates (`00933..00936` & `01092..01095`) pass, blind `00876 LVR5A-00267` fixed `20/20`
+  (`A1=None, B1=None, A1_missing;B1_missing`), blind `00882`/`00905`/`00920` `60/60` clean, all 553 confirmed EOS
+  runs scored (`diagnostics/score_v20_on_eos.py`, `46/46` post-burn-in misses recovered, `0` false flags), shipped
+  to `lvr-tester-mlpm` (`49/49` pytest pass, `7.93 ms/shot` 1-core CPU); Part 1 (`diagnostics/plot_finder_relative_shifts.py`,
+  updated `plot_date_trend_slide.py`) and Part 2 (`diagnostics/plot_v20_relative_and_burnin.py`) `Vin`-free pairwise
+  relative-shift plots built; 46-page `talk/outputs/burnin_and_ml_peak_finding_santanu.pdf` compiled, audited
+  (`PART1_ML_FREE_OK`, zero overfull hboxes), and visually verified. Four conventions, six gotchas added (one tightened).

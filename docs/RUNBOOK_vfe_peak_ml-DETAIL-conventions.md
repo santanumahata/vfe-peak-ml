@@ -360,14 +360,28 @@
   constant (`r`, `δ`, `R_k`, charging start `t_0`) and thermal/aging constant (`T(t) ≤ 80 °C`, `E_a`, `t_0`, `m`) is
   explicitly labeled `ASSUMED`.
 - **Extrapolation model roles & descriptive math notation across Tabs 6–9 (2026-12-03).** Based on the Class-II MLCC
-  and SMD resistor reliability literature (Plessner 1956; Schulze & Ogino 1988; Tsurumi et al. 2005/2008; Genenko et al.
-  2015; Teverovsky / NASA NEPP; Prokopowicz & Vaskas 1969; JEDEC JEP122; Vishay Doc. 28809), smooth-`T(t)` Arrhenius
+  literature (aging: Plessner 1956; Schulze & Ogino 1988; DC-bias drift: Tsurumi et al. 2005/2008, Vishay X7R white
+  paper; other power laws, shown only to rule them out: Prokopowicz & Vaskas 1969; JEDEC JEP122; Vishay Doc. 28809),
+  smooth-`T(t)` Arrhenius
   logarithmic aging `ln(1 + t_eq/t_{0,eq})` (with room-temperature shelf age `t_pre` mapped onto the `80 °C` Arrhenius
   clock via `AF(80 °C / 25 °C)`) is the nominal 1-point extrapolation model, `1×`-anchored KWW stretched-exponential
   relaxation `S_∞[1 − (1 − 1/S_∞)^(M^β)]` maps the powered DC-bias / finite-saturation envelope (`S_∞ → ∞, β = 0.5`
-  recovers `N^0.5`), and `N^0.5` is retained strictly as an uncalibrated worst-case stress ceiling pending a `2×`/`3×`
+  recovers `N^0.5`), and `N^0.5` is kept as an uncalibrated `ASSUMED` worst-case reference — the upper limit of the
+  `β = 0.5` KWW family only, not a general bound (a log law exceeds it at `20×` for shelf age `≥ 105.2 d` at
+  `E_a = 0.7 eV`; code key stays `power_ceiling`) — pending a `2×`/`3×`
   paired test (`n = 2–6` cards at `2×` reach `5σ` across major models; `1` sacrificial card at `150 °C` de-aging gives
   `15.0σ–18.8σ`). All 10 locally compiled `300 dpi` `pdflatex` equation cards (8 on Tabs 6–8 + 2 on Tab 9), the 5-page
   standalone spec PDF (`outputs/real/m17_burnin_rc/equations/waveform_morphing_math_spec.pdf`), and Tabs 6–9 prose and
   tables use aligned self-describing variable names (`V_en`, `τ_conv`, `M_burn`, `t_cut,0..3`, `ρ_{L/C}`, `κ_bias`,
   `t_pre`, `S_∞`, etc.) with inline `Symbols:` keys and explicit `ASSUMED` tags.
+- **Citation policy for burn-in equations (2026-12-03, steps 140–142).** A reference is attached only to a term the
+  source states directly (log-t aging: Plessner 1956, Schulze & Ogino 1988; leave-one-out: Stone 1974; current
+  superposition: Kirchhoff 1845; time warping: Ramsay & Li 1998, Kneip & Gasser 1992). Everything else is written
+  `ASSUMED` or `form borrowed by analogy from X`: the single-`E_a` Arrhenius clock (`E_a = 0.7 eV` is a
+  semiconductor-IC default from JEDEC practice, not an MLCC value), clock origin at burn-in start, `t_0 = 1 h`, the
+  `N(cycles)^0.5` path (Coffin 1954 / Manson 1953 are metal and solder fatigue-life laws, used by analogy only),
+  proportional drift scaling, and the optional width rescaling. The Teverovsky / NASA NEPP paper is a crack-screening
+  study (cracks change capacitance and DF only slightly) and is not cited as aging literature. Equation cards, the
+  `References (Eq. N)` lines under them, and the Tab 4 bibliography `[18]`–`[27]` follow the same rule. For aging
+  `E_a` the only direct BaTiO₃ value is Mason 1955 (`≈ 0.82 eV`, two temperatures); the `0.4–1.1 eV` spread is a
+  review range (Vorotiahin et al. 2020); no `E_a` is published for X7R DC-bias drift as far as I found.

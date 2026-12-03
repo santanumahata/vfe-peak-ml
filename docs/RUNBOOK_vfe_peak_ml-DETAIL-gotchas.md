@@ -1,6 +1,7 @@
 # VFE-board QC peak finding (ML) — Runbook (detail): gotchas
 
 **Main detail:** `RUNBOOK_vfe_peak_ml-DETAIL.md` — overview, steps index, changelog.
+**Google Docs gotchas:** `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md` — every `gdocs` / Docs API failure goes there.
 **Card:** `RUNBOOK_vfe_peak_ml.md` — commands only.
 
 ## Gotchas
@@ -327,20 +328,6 @@
   (`dip_fraction_study.py:321`); the five rows differ in `vin`.
   **Fix:** match on run, shot and `vin` (a column of each study CSV): at 9 V the shot is the v2.4 "two" call at 0.036,
   rule label not two.
-- **Symptom:** AST diffs of untouched Google Doc tabs or Google Slides between pre-edit and post-edit JSON snapshots
-  report dozens of changed paths even when nothing on those tabs/slides was modified (steps 120–123).
-  **Cause:** Google Docs/Slides signed image URLs (`contentUri` in Docs, `contentUrl` in Slides) rotate their query
-  tokens on every API read.
-  **Fix:** partition `.contentUri`/`.contentUrl` leaf differences separately from structural AST diffs and assert `0`
-  structural diffs on every untouched tab/slide.
-- **Symptom:** sequential `gdocs mutate insert-image-from-file` or `replace-image-safe` loops over 40–80 PNGs fail
-  mid-run with Drive `403 RATE_LIMIT_EXCEEDED` / `429` or `Error 400: Invalid requests[0].insertInlineImage: There was
-  a problem retrieving the image` (steps 120, 122, 123).
-  **Cause:** Google Drive rate-limits burst uploads and occasionally lags briefly before a newly created temporary link
-  is fetchable by the Docs backend.
-  **Fix:** space uploads by `1.5–1.6 s`, retry with exponential backoff (`8..75 s`) on `RATE_LIMIT_EXCEEDED`, `429`,
-  `500`/`502`/`503`/`504`, `Timeout`, and `"problem retrieving the image"`, and persist a per-figure JSON checkpoint
-  (`scratch/tab*_upload_progress.json`) so resumed runs skip already-inserted figures cleanly.
 - **Symptom:** partial-row (`n_rows < 6`) multi-shot waveform PNGs clip or collide the suptitle and 3-column legend
   against row 1 if the 6-row fractional coordinates (`y=0.993`, `legend_y=0.976`, `rect_top=0.882`) are reused
   unchanged (step 123).
@@ -350,14 +337,6 @@
   **Fix:** compute figure height as `header_in + n_rows * 2.41 + (0.25 if n_rows < 6 else 0.0)` with constant
   `header_in = 1.95`, derive `suptitle_y`, `legend_y`, and `rect_top` from `header_in / fig_height_in`, and pass
   `squeeze=False` (`scratch/make_gdoc_hollow_marker_6models.py:91-99`).
-- **Symptom:** `gdocs mutate insert-image-from-file ... --tab <TAB_ID> --alt-title "..."` exits non-zero with
-  `setting image alt-text: updating alt text: suggestion mode is not available; changes can only be applied directly`,
-  yet the image was already inserted into the tab (step 130).
-  **Cause:** the CLI inserts the inline image first and then issues a separate alt-text update request that rejects
-  multi-tab documents.
-  **Fix:** omit `--alt-title` on multi-tab Docs; if it already errored, inspect `gdocs readonly list-images --tab
-  <TAB_ID> --json` and mark the already-inserted figure in the progress checkpoint before resuming so it is not
-  duplicated.
 - **Symptom:** in the m17 enable-RC inversion and forward model (steps 128–129), the grid-edge threshold fraction
   `r = 0.1` gives much lower cross-voltage `χ²/dof` (`A 3.64`, `B 2.05`) than `r = 0.5` (`9.72`, `17.57`), yet
   worsens `A1–B1` leave-one-card-out RMSE at 9, 11, and 12 V and inflates `|roundtrip|` 4–5× (`0.12–0.23 ms` vs
@@ -371,13 +350,6 @@
   **Fix:** report both `(r = 0.5, δ = 1.0 ms)` and `(r = 0.1, δ = 1.0 ms)` together with their `σ_dcc`, control
   scatter, and `|roundtrip|` diagnostics, and state explicitly that `p0_window` gain reflects `A1`'s rising edge
   rather than P0-hump shape fidelity.
-- **Symptom:** `gdocs mutate create-tab` fails either with `accepts 1 arg(s), received 2` when the tab title is passed
-  positionally, or with `Error 400: Invalid requests[0].addDocumentTab: The tab title cannot be longer than 50
-  characters` (steps 133, 139).
-  **Cause:** the CLI takes the title via `--title` (not as a second positional argument), and the Google Docs Tabs API
-  enforces a hard 50-character cap on `tabProperties.title`.
-  **Fix:** pass `gdocs mutate create-tab DOC_ID --title "<TITLE>" --index <N>` with every tab title `≤ 50` characters
-  (e.g., `"Refined Forward Model & Superposition"`, 37 chars; `"Literature Review & Extrapolation Tests"`, 39 chars).
 - **Symptom:** in Kirchhoff additive pulse decomposition (`scratch/m17_phase3_refined.py`, step 132), placing the
   post-B1 partition cut `t_c3` at `0.5 × (B1 + A2)` introduces an artificial `~2.3 A` flat shelf when `B1` is shifted
   left on cards with narrow `B1–A2` spacing (e.g. `LVR5A-01303`), degrading LOO `A1–B1` gain from `81–85%` to `70–75%`.
@@ -385,26 +357,6 @@
   steady plateau (`~1.5 A`), assigning `A2`'s rising current to Converter B's steady-state step `L_3`.
   **Fix:** locate `t_c3` via `argmin` of `before_wave` inside `[B1 + 0.45, min(A2 − 0.90, B1 + 1.35)] ms` (strictly on
   the flat post-B1 plateau before `A2` starts rising).
-- **Symptom:** stacking 4 wide single-column waveform cards vertically (`4 × 1`, `~5:1` per card) or 4 paired rows
-  (`4 × 2`, `W/H ≈ 0.80`) on a Letter Google Doc page renders vertically squished panels where `P0, A1, B1` details
-  are hard to read (step 131).
-  **Cause:** Google Docs caps embedded figure width at `468 pt` (`6.5 in`) and height to one page, shrinking tall
-  4-row composites and turning `4 × 1` cards into thin ribbons.
-  **Fix:** use balanced `2 × 2` grids (`11.4 × 9.8 in`) for 4-card continuous `P0, A1, B1` figures and split 2-column
-  waveform composites to 2 cards per figure (`11.4 × 9.4 in`, `~1.6:1` per panel), with `~2.0:1` (`10.8 × 5.4 in`) for
-  two-panel summary charts.
-- **Symptom:** Unicode subscript/superscript letters in Google Docs (`ₖ` `U+2096`, `ᵐ` `U+1D50`) render as empty tofu
-  boxes (`▯`) in exported PDFs (steps 135–136).
-  **Cause:** Roboto in Google Docs lacks the Phonetic Extensions / extended Subscripts Unicode blocks
-  (`U+2095–U+209C`, `U+1D2C–U+1D6A`).
-  **Fix:** replace extended sub/superscripts with parenthesized ASCII labels (`(conv)`, `(ΔT to the −m power)`) in
-  `scratch/gdoc_math_clean.py` and fail-fast on `TOFU_GLYPH_RE = re.compile(r"[\u2095-\u209C\u1D2C-\u1D6A]")` before
-  upload and in `scratch/verify_tabs678.py`.
-- **Symptom:** running `gdocs mutate batch DOC --tab <ID> -f append.json` without `--index` inserts the new section at
-  the **top** of the tab instead of appending at the end (step 136).
-  **Cause:** `gdocs mutate batch` defaults to `--index 1`.
-  **Fix:** inspect live `body.content[-1].endIndex` via `gdocs readonly read ... --json` and pass
-  `--index $((endIndex - 1))` (e.g., `--index 19490` for Tab 8 Section 6).
 - **Symptom:** feeding raw scope-time `after_vin` alongside midpoint-referenced `after_lm` into the higher-order ODE
   sweep (step 134) introduces an artificial `~0.045 ms` Batch-2 frame offset that biases the RLC `ρ_{L/C}` optimum.
   **Cause:** Tower-2 `LVR5B-0001` jumps `−0.15 ms` in Batch 2, shifting midpoint-referenced `after_lm` relative to
@@ -417,12 +369,6 @@
   inside `"..."` strings.
   **Fix:** wrap long lines across aligned rows inside `{\small ...}` and visually inspect every `300 dpi` PNG before
   upload; always wrap inline Python snippets containing `$` in single-quoted heredocs (`<<'PY'`).
-- **Symptom:** `gdocs mutate sed` truncates replacement text containing escaped slashes (`Before \/ After \/ Predicted`
-  writes literal `Before \`), and switching delimiter to `|` fails with `unknown sed command` (step 139).
-  **Cause:** `gdocs mutate sed` splits strictly on `/` without honoring `\/` escapes and does not support alternate sed
-  delimiters.
-  **Fix:** whenever find or replacement text contains `/`, use `gdocs mutate batch DOC_ID --tab <ID> -f fix.json` with
-  `[{"op": "replace", "find": "...", "text": "..."}]` (exact keys `"find"` and `"text"`, not `"old"`/`"new"`).
 - **Symptom:** pre-upload clean-text audit (`FORBIDDEN_PRONOUN_RE` matching `\bus\b` case-insensitively in
   `scratch/build_tab9_m17_lit_tests.py`, step 139) rejects the historical citation `"US Army ECOM"`.
   **Cause:** the case-insensitive first-person-plural guard `\bus\b` matches the unpunctuated country acronym `"US"`.
@@ -435,3 +381,7 @@
   5 decimal places (`1.20037` vs `1.200367`).
   **Fix:** read `sh_sum["floors_all_voltages"]["B1|A1"]`, iterate `rc_rows.items()`, and cross-check `1×` LOO RMSE
   against `refined_per_card.csv` with a `1e-5 A` tolerance.
+- **Symptom:** recompiling the capacitance equation card also rewrites the m17 capacitance summary JSON (step 141).
+  **Cause:** `m17_build_capacitance_tables_and_eq.py` `main()` rebuilds the tables and summary before compiling the card.
+  **Fix:** call only `compile_equation_card('eq_tab9_capacitance_inversion_and_extrap', CAPACITANCE_EQ_TEX)` through
+  `python -c` with `scratch/` on `sys.path`.

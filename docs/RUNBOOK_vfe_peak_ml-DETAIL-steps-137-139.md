@@ -44,34 +44,41 @@ micromamba run -n $ENV python -u scratch/m17_phase4_lit_extrapolation_tests.py
   `lit_test1_shelf_age_identifiability.png`, `lit_test2_kww_vs_log_kcl_morphing.png`,
   `lit_test3_real_data_signatures.png`, and `lit_test4_2x_3x_discriminating_power.png`.
 
-**Expect (observed 2026-12-03, `outputs/real/m17_burnin_rc/phase4_lit_tests/lit_extrapolation_tests_summary.json`):**
-- **Analytic checks:** `t_eq(1×, 0.7 eV) = 54.588236 h` (`diff 5.4e-13 h` vs Phase 3), `log_scale_1x_err = 0.0`,
-  `log_scale_20x_diff_vs_phase3 = 6.7e-15`, `kww_scale_1x_err = 0.0`, `kww_unsaturated_20x_err = 7.8e-7`,
-  `kww_asymptote_err = 0.0`, `rk4_nl_cv_step_max_err_V = 5.7e-12 V`, `rk4_nl_cv_zero_limit_err_V = 2.4e-10 V`.
-- **Test 1 (`E_a = 0.7 eV`, `AF = 69.63`, `t_eq = 54.59 h` `ASSUMED`):**
-  - `1 h (fresh)` (`t0_eq = 0.0144 h`, `3.58 dec`): `2× = 1.084×`, `20× = 1.363×`, `k_A1 = 0.70%/dec`, `k_B1 = 1.43%/dec`.
-  - `1 d` (`0.345 h`, `2.20 dec`): `2× = 1.136×`, `20× = 1.590×`, `k_A1 = 1.14%/dec`, `k_B1 = 2.33%/dec` (both inside
-    zero-bias X7R `1.0–2.5%/dec`).
-  - `7 d` (`2.413 h`, `1.37 dec`): `2× = 1.212×`, `20× = 1.934×`, `k_A1 = 1.82%/dec`, `k_B1 = 3.73%/dec`.
-  - `15 d` (`5.170 h`, `1.06 dec`): `2× = 1.265×`, `20× = 2.189×`, `k_A1 = 2.36%/dec`, `k_B1 = 4.83%/dec`.
-  - `30 d` (`10.34 h`, `0.80 dec`): `2× = 1.332×`, `20× = 2.541×`, `k_A1 = 3.14%/dec`, `k_B1 = 6.43%/dec` (Y5V/Z5U or DC
+**Expect (real 1-week curve, `t_eq(1×, 0.7 eV) = 34.71 h`; Test 1–2 values copied 2026-12-03 from Doc 2 Tab 4 Tables 6–7,
+not re-read from `outputs/real/m17_burnin_rc/phase4_lit_tests/lit_extrapolation_tests_summary.json`):**
+- **Analytic checks:** the residuals below were recorded on the earlier trapezoid curve (`t_eq = 54.588236 h`) and have
+  not been re-recorded for the real curve: `log_scale_1x_err = 0.0`, `log_scale_20x_diff_vs_phase3 = 6.7e-15`,
+  `kww_scale_1x_err = 0.0`, `kww_unsaturated_20x_err = 7.8e-7`, `kww_asymptote_err = 0.0`,
+  `rk4_nl_cv_step_max_err_V = 5.7e-12 V`, `rk4_nl_cv_zero_limit_err_V = 2.4e-10 V`.
+- **Test 1 (`E_a = 0.7 eV` `ASSUMED`, `AF = 69.63`, `t_eq = 34.71 h`; 10 V 1× shifts `A1 −2.50%`, `B1 −5.13%`):**
+  - `1 h (fresh)` (`t0_eq = 0.01 h`, `3.38 dec`): `2× = 1.089×`, `20× = 1.384×`, `k_A1 = 0.74%/dec`, `k_B1 = 1.52%/dec`.
+  - `1 d` (`0.34 h`, `2.01 dec`): `2× = 1.149×`, `20× = 1.646×`, `k_A1 = 1.25%/dec`, `k_B1 = 2.56%/dec` (B1 at the upper
+    edge of zero-bias X7R `1.0–2.5%/dec`).
+  - `7 d` (`2.41 h`, `1.19 dec`): `2× = 1.241×`, `20× = 2.073×`, `k_A1 = 2.11%/dec`, `k_B1 = 4.32%/dec`.
+  - `15 d` (`5.17 h`, `0.89 dec`): `2× = 1.306×`, `20× = 2.402×`, `k_A1 = 2.82%/dec`, `k_B1 = 5.78%/dec`.
+  - `30 d` (`10.34 h`, `0.64 dec`): `2× = 1.388×`, `20× = 2.868×`, `k_A1 = 3.92%/dec`, `k_B1 = 8.02%/dec` (B1 needs DC
     bias).
-  - `90 d` (`31.02 h`, `0.44 dec`): `2× = 1.486×`, `20× = 3.535×`, `k_A1 = 5.68%/dec`, `k_B1 = 11.63%/dec`.
-  - `180 d` (`62.04 h`, `0.27 dec`): `2× = 1.608×`, `20× = 4.631×`, `k_A1 = 9.13%/dec`, `k_B1 = 18.71%/dec` (unphysical
+  - `90 d` (`31.02 h`, `0.33 dec`): `2× = 1.565×`, `20× = 4.197×`, `k_A1 = 7.68%/dec`, `k_B1 = 15.73%/dec`.
+  - `180 d` (`62.04 h`, `0.19 dec`): `2× = 1.690×`, `20× = 5.627×`, `k_A1 = 12.97%/dec`, `k_B1 = 26.58%/dec` (unphysical
     for zero-bias Class-II MLCC).
-  - `E_a ∈ [0.5, 0.9] eV` band: `20×` spans `1.48×–1.76×` (`1 d`), `1.69×–2.37×` (`7 d`), `2.02×–3.61×` (`30 d`).
+  - `E_a ∈ [0.5, 0.9] eV` band: `20×` spans `1.54×–1.80×` (`1 d`) and `2.26×–3.90×` (`30 d`).
+  - The log law crosses `√20 = 4.472×` at `t_pre = 105.2 d` (`E_a = 0.7 eV`); `N^0.5` is the upper limit of the
+    `β = 0.5` KWW family only, not a general bound.
 - **Test 2 (`105` cards, `10 V`, `0/105` KCL failures, `0.0%` `B1 ≤ A1` crossings; `0×` gap `+1.804 ms`, `1×` `+1.510 ms`):**
   - `kww_tight (β=0.5, S_∞=1.5)`: `20× = 1.489×`, gap `+1.340 ms` (`[+1.216, +1.507]`), peak `I = 3.75 A` (`q90 3.96 A`).
-  - `log_nominal_1h (t_0=1 h, E_a=0.7 eV)`: `1.741×`, gap `+1.244 ms` (`[+1.115, +1.414]`), peak `I = 3.75 A` (`3.96 A`).
-  - `kww_broad_b03 (β=0.3, S_∞=3.0)`: `1.892×`, gap `+1.189 ms`, peak `I = 3.75 A`.
-  - `kww_moderate (β=0.5, S_∞=2.5)`: `2.245×`, gap `+1.062 ms`, peak `I = 3.75 A`.
-  - `log_shelf_30d (30 d, E_a=0.7 eV)`: `2.541×`, gap `+0.949 ms`, peak `I = 3.75 A`.
-  - `power_ceiling (N^0.5)`: `4.472×`, gap `+0.338 ms` (`[+0.211, +0.481]`), peak `I = 4.17 A` (`q90 4.54 A`, surge
-    occurs exclusively under unsaturated `N^0.5`).
+  - `log_nominal_1h (t_0=1 h, E_a=0.7 eV)`: `1.830×`, gap `+1.211 ms` (`[+1.080, +1.377]`), peak `I = 3.75 A` (`3.96 A`).
+  - `kww_broad_b03 (β=0.3, S_∞=3.0)`: `1.892×`, gap `+1.189 ms` (`[+1.056, +1.352]`), peak `I = 3.75 A`.
+  - `kww_moderate (β=0.5, S_∞=2.5)`: `2.245×`, gap `+1.062 ms` (`[+0.919, +1.211]`), peak `I = 3.75 A`.
+  - `log_shelf_30d (30 d, E_a=0.7 eV)`: `2.868×`, gap `+0.830 ms` (`[+0.695, +0.985]`), peak `I = 3.75 A`.
+  - `power_ceiling` (code key; `N^0.5`, an ASSUMED worst-case reference, not a general bound): `4.472×`, gap `+0.338 ms` (`[+0.211, +0.481]`), peak
+    `I = 4.17 A` (`q90 4.54 A`; among the tested laws, the surge occurs only under `N^0.5`).
 - **Test 3:**
   - **3a:** Tower-1 bench (`−0.25%` in `15 d`) matches `2.0%/dec` X7R aging at `44.1 d` shelf age; fixed Tower-2
     `LVR5B-0001` (`−0.95%` in `15 d` plus `6 d` Batch-2 − Batch-1 jump `A2 −0.131 ms / B2 −0.168 ms`) would require an
     unphysically fresh `7.6 d`-old board, confirming a bench/re-seating offset.
+    Open tension: at `44.1 d` and `E_a = 0.7 eV` the 1× burn-in shifts imply `k_A1 = 4.84%/dec`, `k_B1 = 9.94%/dec`
+    (2.4–5× the `2.0%/dec` used for the age inversion) and `20× = 3.23×`; one zero-bias log law at `0.7 eV` cannot fit
+    both the bench age and the burn-in drift (candidates: higher `E_a`, DC-bias aging, or a Tower-1 bench offset).
   - **3b:** `M1` `83.61%` (`A1 0.0447`, `B1 0.0521 ms`), `M2` `85.71%` (`0.0405 / 0.0416 ms`), `M3` `84.21%`
     (`0.0411 / 0.0387 ms`), `M4` `86.90%` (`0.0321 / 0.0313 ms`, `10 V` `90.81%`). Fitted `Δκ_bias` takes opposite signs
     on `A1` (`−0.0089` Batch 1 / `−0.0102 V⁻¹` Batch 2) vs `B1` (`+0.0075` / `+0.0075 V⁻¹`), falsifying a uniform

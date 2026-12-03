@@ -174,3 +174,18 @@ Predicted overlays on held-out `LVR5A-00228` (`90.42%` `1×` LOO gain) and `LVR5
 `refined_per_card.csv`) plus 2 `300 dpi` Tab 9 `pdflatex` equation cards. Step 139 creates and verifies Tab 9 v4
 (`t.fgttkdqso1dd`, `Literature Review & Extrapolation Tests`, strict 3-part layout `Literature Review → Extrapolation &
 Equations → Plots`, plain-English Section 1, `76/76` live checks, Tabs 1–8 `0` AST diffs, 11-page PDF preview clean).
+
+**2026-12-03 — Steps 140–142 (Doc 2 citation pass).** I added a `References (Eq. N)` line under each of the 11
+extrapolation/prediction equation images on Doc 2 Tabs 1–4 and bibliography entries `[18]`–`[25]` on Tab 4, citing a
+source only where it states the term directly and tagging every other term `ASSUMED` or `by analogy`. A read-only
+audit of the cards then showed the cards themselves still implied support they did not have, so I recompiled 9 cards
+with `ASSUMED` tags and swapped them in place at `468 pt`. I reworded `N^0.5` from "ceiling / upper bound" to an
+`ASSUMED` worst-case reference (it bounds only the `β = 0.5` KWW family; a log law passes it at `20×` for shelf age
+`≥ 105.2 d`), replaced the Family A link with the Vishay X7R drift white paper, corrected the NEPP paper's description
+(crack screening, not aging) and the `[9]` `E_a` wording, and added the open Test 3A tension (bench age `44.1 d` needs
+`4.84 / 9.94 %/dec`, `2.4–5×` the assumed `2.0`). The live verifier passes (links `18 / 9 / 36 / 134`, `62` images,
+`25` tables, Tab 5 byte-identical). I then checked the manufacturer aging rates and the aging `E_a` myself and
+rewrote Tab 4 Family A: the dead DigiKey "KEMET" link became KEMET datasheets (X5R `5.0 %`, Y5V `7.0 %` maximum), X7R
+`1–2.5 %/dec` is now tied to Knowles, ATC, Johanson and Vishay, and "`E_a ≈ 0.5–0.9 eV`" became Mason 1955 (`≈ 0.82
+eV`, two temperatures) plus the `0.4–1.1 eV` review range, with no `E_a` found for DC-bias drift; `[26]`–`[27]` were
+added. The same stale links remain in Tab 3 and elsewhere in Tab 4.
