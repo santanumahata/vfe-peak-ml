@@ -60,5 +60,7 @@
   shards yet.
 - **Symptom:** card B's A2 and B2 lose confidence at 11–12 V on real shots (B2 confident on 96 % of replay shots at
   9 V, on none at 12 V), although `early_10k` found B2 on every T1 shot (steps 147–148).
-  **Cause:** not isolated: the zoom channel, the current weight and the card-A templates changed together.
-  **Fix (in progress):** the no-zoom ablation (step 149).
+  **Cause:** not the zoom channel alone (step 149): without it B2 holds through 11 V (95 % confident) but A2 is lost
+  at every voltage (15 % at 9 V, none at 11–12 V); with it, the other way round. Both 100k models score card B alike
+  on synthetic validation, so real card-B shots likely sit outside the training distribution (UNVERIFIED).
+  **Fix:** none yet; the current weight, the card-A templates and the data size are not ablated.

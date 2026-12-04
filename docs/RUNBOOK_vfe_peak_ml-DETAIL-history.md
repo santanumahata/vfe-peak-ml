@@ -203,5 +203,6 @@ input channel. The full model, trained on 100k such shots on a CERN GPU (step 14
 of the eight rows only the card peak B1 passes, and the C2/D2 audit fails (step 147). The error anatomy (step 148)
 shows two sim-to-real problems: the synthetic C1 → D1 gap is about twice the real P01 → P02 gap, so the network puts
 the second hump 0.8 ms late; and card B's A2 and B2 lose confidence at 11–12 V. A no-zoom ablation on the same shards
-tests the second (step 149); the first sent the simulator back to the LVR v5 schematics (spice/reverse runbook steps
+(step 149) shows that the zoom channel is not the single cause of the second: without it B2 holds through 11 V and A2
+is lost at every voltage. The first sent the simulator back to the LVR v5 schematics (spice/reverse runbook steps
 24–26).

@@ -153,3 +153,11 @@ verbatim, appended at the end (oldest first). Split out of the main detail on 20
   52 P01/P02 burn-in rows (new `diagnostics/compare_min_hump_confidence.py`); 8-page report
   `writeup/outputs/lvr_peak_ml_v2_2_report.pdf`. Step 79 now listed in the card header, the Overview and the Steps
   section. One convention, one gotcha.
+- 2026-12-01 — Steps 86–93 added (new detail file `…-steps-86-93.md`): lone pseudo label moved to P01 in the tester's
+  `pseudo.py` (one test added), pseudo P0 windows rebuilt; `v2.3-lonehump` (seed 1), a control on the old windows and
+  seeds 2–3 of both trained and exported locally; `--shots-csv` in `ml_validate.py`; T1 validation
+  (`diagnostics/validate_v23_candidate.py`); lxplus copy `lvr-tester_20261130`; release gates T2–T4 with v2.3 pass on all
+  15 sets; eye check on 60 T4 shots (`diagnostics/select_t4_eye_shots.py`, `plot_t4_eye_sheets.py`,
+  `score_t4_eye_check.py`) and lone P02 count (`count_lone_p02_t4.py`); 17-page report
+  `writeup/outputs/lvr_peak_ml_t4_vs_finder_report.pdf` (`writeup/make_t4_vs_finder_report.py`). Nothing shipped. One
+  gotcha (ssh exit 255).

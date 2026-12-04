@@ -122,7 +122,8 @@ The commands and the expected output of each step are in thirty-one files:
   from spice/reverse (v6 deck), copied U-Net check and the win-rule baseline: `RUNBOOK_vfe_peak_ml-DETAIL-steps-143-145.md`
 - Steps 146–149, m18 spice8 continued: the full 100k-shot model trained on a CERN GPU (lxplus HTCondor), its copy and
   scores (fails both parts of the win rule), the error anatomy (C/D gap of the synthetic data, card B unconfident at
-  11–12 V), and the no-zoom ablation job: `RUNBOOK_vfe_peak_ml-DETAIL-steps-146-149.md`
+  11–12 V), and the no-zoom ablation with its scores (B2 back, A2 lost; fails as well):
+  `RUNBOOK_vfe_peak_ml-DETAIL-steps-146-149.md`
 
 The card, `RUNBOOK_vfe_peak_ml.md`, holds only steps 1, 70, 86, 87, 95 and 96: the chain that rebuilds and checks
 today's candidate, `v2.4-merged` (Conventions).
@@ -139,14 +140,6 @@ which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`, and m18 spice8 ones (
 
 ## Changelog
 
-- 2026-12-01 — Steps 86–93 added (new detail file `…-steps-86-93.md`): lone pseudo label moved to P01 in the tester's
-  `pseudo.py` (one test added), pseudo P0 windows rebuilt; `v2.3-lonehump` (seed 1), a control on the old windows and
-  seeds 2–3 of both trained and exported locally; `--shots-csv` in `ml_validate.py`; T1 validation
-  (`diagnostics/validate_v23_candidate.py`); lxplus copy `lvr-tester_20261130`; release gates T2–T4 with v2.3 pass on all
-  15 sets; eye check on 60 T4 shots (`diagnostics/select_t4_eye_shots.py`, `plot_t4_eye_sheets.py`,
-  `score_t4_eye_check.py`) and lone P02 count (`count_lone_p02_t4.py`); 17-page report
-  `writeup/outputs/lvr_peak_ml_t4_vs_finder_report.pdf` (`writeup/make_t4_vs_finder_report.py`). Nothing shipped. One
-  gotcha (ssh exit 255).
 - 2026-12-01 — Steps 94–97 added (new detail file `…-steps-94-97.md`): hump-state read-out in the tester's
   `peak_model.py` (`hump_state`, nine hand-made cases), `ml_retrain.py export --hump-state`, hump columns in
   `ml_validate.py --shots-csv`, five tests; `v2.4-merged` exported with v2.3's weights; evaluation
@@ -297,6 +290,12 @@ which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`, and m18 spice8 ones (
   `…-gotchas-m18.md` (that file 37.1 → 34.0 KB), plus 6 new ones; history paragraph for steps 143–149; conventions +2.
   Steps index: thirty-one files (the count, stale at twenty-eight since steps 140–142, corrected). Oldest active
   changelog line (2026-11-28, steps 80–85) moved to archive.
+- 2026-12-04 — Step 149 completed: `nozoom_100k` (best epoch 19, validation loss 0.004743) copied from EOS with md5
+  checks and scored with the scripts of steps 147 and 148 (`--tag nozoom_100k`); both parts of the win rule fail. On
+  real shots B2 holds through 11 V but A2 is lost at every voltage, so the zoom channel is not the single cause of
+  card B's loss: card-B gotcha in `…-gotchas-m18.md` tightened (fix still open), history paragraph and steps index
+  updated, status-check and scoring commands added to step 149. Oldest active changelog line (2026-12-01, steps
+  86–93) moved to archive.
 
 ## Changelog (archive)
 
