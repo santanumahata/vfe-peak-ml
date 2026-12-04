@@ -118,6 +118,8 @@ The commands and the expected output of each step are in twenty-eight files:
 - Steps 140–142, Google Doc 2 citation pass: 11 per-equation `References` lines + bibliography `[18]`–`[25]`, 9 equation
   cards recompiled with `ASSUMED` tags and swapped in place, `N^0.5` reworded as an `ASSUMED` worst-case reference,
   Vishay link, NEPP/`[9]` wording and Test 3A open tension: `RUNBOOK_vfe_peak_ml-DETAIL-steps-140-142.md`
+- Steps 143–145, m18 spice8 (Stage 2: 8-peak finder trained on SPICE shots): benchmark run list, Stage 2 shards
+  from spice/reverse (v6 deck), copied U-Net check and the win-rule baseline: `RUNBOOK_vfe_peak_ml-DETAIL-steps-143-145.md`
 
 The card, `RUNBOOK_vfe_peak_ml.md`, holds only steps 1, 70, 86, 87, 95 and 96: the chain that rebuilds and checks
 today's candidate, `v2.4-merged` (Conventions).
@@ -133,20 +135,6 @@ which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`.
 
 ## Changelog
 
-- 2026-11-25 — Steps 75–78 added (new detail file `…-steps-75-78.md`): measured bench RL impedance
-  ($R_{\mathrm{eff}} = 0.433\,\Omega$, $L_{\mathrm{eff}} = 27.4\,\mu\text{H}$, $\tau = 63.3\,\mu\text{s}$, $R^2 = 0.993$)
-  and diagnosed 100% ramp-clipping saturation of `v2.0`'s P0 `ch2` at 11–12 V (66–69% at 10 V); upgraded Stage-2 P0 U-Net
-  to **Peak Model `v2.1`** (4-ch RL `I + Vin` in `peak_model.py`, R+L pseudo windows in `pseudo.py`, `±15%` box-impedance
-  jitter on `ch2:4` in `nets.py`); retrained locally on RTX 4070 (`seed=1`, 16+6 epochs, `m9_v2_1/p0_s1_e16`); unseen real
-  P0 accuracy rose `90.05% → 91.24%` (`10 V: 78.17% → 83.62%`, `+5.45 pp`, R+L pseudo P02 `+4.55 pp`); exact NumPy=PyTorch
-  closure (`0/2,392` differ, max card diff `1.61e-6`), shipped (`sha256 d3a1e39bafe4232c`, `50/50` pytest pass,
-  `7.04 ms/shot` 1-core CPU = `107×` faster than stock finder); dual blind EOS gates pass (`00933..00936` P0 `100.0% <= 0.1 ms`,
-  `p99 = 0.062 ms` vs `0.237 ms` in `v2.0`; `01092..01095` pass; `00876` 20/20 `A1=None, B1=None`; `00882/00905/00920` 60/60
-  clean); all 553 confirmed EOS runs re-scored (`46/46` misses recovered, `0` guard flags), `v2.1` plots generated
-  (`diagnostics/plot_v21_relative_and_burnin.py`), 47-page `talk/outputs/burnin_and_ml_peak_finding_santanu.pdf` updated
-  (`PART1_ML_FREE_OK`, Part 2 titled `A new ML-based Peak-Finding Algorithm`), 37-page standalone
-  `talk/outputs/lvr_peak_ml_v2_1_slides.pdf` built alongside `v1.1`/`v1.2`, and standalone 17-page
-  `writeup/outputs/lvr_peak_ml_v2_1_report.pdf` built alongside `v1.1`. Two conventions and four new gotchas added (two tightened).
 - 2026-11-28 — Steps 80–85 added (new detail file `…-steps-80-85.md`): fresh lxplus clone `lvr-tester_20261128` with my
   33 changed tester files (tests: the same 14 failures as `main` 3bbad75); `v2.2-onehump` scored on every shot of all
   820 confirmed A runs (`score_v20_on_eos.py --all-shots`, 16,400 shots); release gates T2, T3 and T4 (the 267 new A
@@ -299,6 +287,12 @@ which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`.
   `139`). Size-gate split: changelog archive →
   `…-changelog-archive.md`, 12 Google Docs gotchas → `…-gotchas-gdocs.md` (verbatim). Oldest active changelog line
   (2026-11-25, steps 68–74) moved to archive.
+- 2026-12-04 — Steps 143–145 added (new detail file `…-steps-143-145.md`): m18 spice8, the Stage 2 8-peak finder
+  trained on SPICE shots — benchmark run list (329 runs; 43 of the 128 replay runs left for training supplies),
+  Stage 2 shards built in spice/reverse on the v6 deck (early trigger for C1 after v5's C/D geometry missed the real
+  one), copied `PeakUNetN` checked equal (0.000e+00), production card-net baseline on T1 (A1 0.92893, B1 1.0,
+  A2 0.99958, B2 1.0) and the win rule fixed before training. Gotchas +6. Oldest active changelog line (2026-11-25,
+  steps 75–78) moved to archive.
 
 ## Changelog (archive)
 
