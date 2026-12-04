@@ -389,3 +389,12 @@
   tables are reported outside the quote marks, and the attribution names the document the text was read in. The
   DC-bias two-stage picture is cited to Tsurumi et al. (2005, 2008) only; Genenko et al. (2015) is cited only for
   ferroelectric (PZT/BNT/KNN) aging and fatigue mechanisms.
+- **m18 trainings on the CERN GPU pool (2026-12-04, steps 146, 149).** Stage 2 models train on the laptop's RTX 4070
+  by default; when the laptop must be free, as an HTCondor job from lxplus: `request_gpus = 1` with
+  `GPUs_Capability >= 8.0` (A100 / H100 / H200), 8 CPUs, 24 GB, `workday`, torch from the CVMFS LCG_110_cuda view.
+  The code goes to `~/private/m18_spice8_gen/train/src` with md5 compared on both sides (a mismatch stops the run);
+  the shards come from EOS by `xrdcp` into the job scratch area, the model folder goes back to EOS. One job file pair
+  per training; earlier pairs stay as the record.
+- **Scoring an m18 model (2026-12-04, steps 147–148).** A model copied from EOS is checked by md5 on both sides, then
+  scored with `diagnostics/m18_score.py`, `m18_c2d2_audit.py` and `m18_error_anatomy.py` under the same tag; the
+  anatomy must reproduce the scored shares before its numbers are read. The win rule stays as fixed in step 145.

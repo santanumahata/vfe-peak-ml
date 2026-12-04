@@ -144,3 +144,12 @@ verbatim, appended at the end (oldest first). Split out of the main detail on 20
   (`PART1_ML_FREE_OK`, Part 2 titled `A new ML-based Peak-Finding Algorithm`), 37-page standalone
   `talk/outputs/lvr_peak_ml_v2_1_slides.pdf` built alongside `v1.1`/`v1.2`, and standalone 17-page
   `writeup/outputs/lvr_peak_ml_v2_1_report.pdf` built alongside `v1.1`. Two conventions and four new gotchas added (two tightened).
+- 2026-11-28 — Steps 80–85 added (new detail file `…-steps-80-85.md`): fresh lxplus clone `lvr-tester_20261128` with my
+  33 changed tester files (tests: the same 14 failures as `main` 3bbad75); `v2.2-onehump` scored on every shot of all
+  820 confirmed A runs (`score_v20_on_eos.py --all-shots`, 16,400 shots); release gates T2, T3 and T4 (the 267 new A
+  runs of 25–27 Nov, 12 chunks) pass; `--run-dir` in `plot_v22_relative_and_burnin.py`, `validate_v22_suite.py` (with
+  `--replot`) and `plot_discrepancy_v22.py`; new `diagnostics/plot_v22_test_sets.py`; P01/P02 hump confidence cut
+  (`--min-hump-confidence`, default 0) in the scoring, burn-in and test-set scripts, and the no-cut vs cut table of the
+  52 P01/P02 burn-in rows (new `diagnostics/compare_min_hump_confidence.py`); 8-page report
+  `writeup/outputs/lvr_peak_ml_v2_2_report.pdf`. Step 79 now listed in the card header, the Overview and the Steps
+  section. One convention, one gotcha.

@@ -1,6 +1,6 @@
 # VFE-board QC peak finding (ML) — Runbook (detail)
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 **Card:** `RUNBOOK_vfe_peak_ml.md` — commands only.
 **Where it runs:** this machine, `$ENV` micromamba env, NVIDIA RTX 4070 Laptop GPU (8 GB).
 Every command runs from the repository root (`python -m src...` imports the repo's packages).
@@ -30,7 +30,7 @@ paragraphs go there.
 
 ## Steps
 
-The commands and the expected output of each step are in twenty-eight files:
+The commands and the expected output of each step are in thirty-one files:
 
 - Steps 1–9, archive, dataset, training, report: `RUNBOOK_vfe_peak_ml-DETAIL-steps-01-09.md`
 - Steps 10–16, tester, finder comparison, replay, limits: `RUNBOOK_vfe_peak_ml-DETAIL-steps-10-16.md`
@@ -120,6 +120,9 @@ The commands and the expected output of each step are in twenty-eight files:
   Vishay link, NEPP/`[9]` wording and Test 3A open tension: `RUNBOOK_vfe_peak_ml-DETAIL-steps-140-142.md`
 - Steps 143–145, m18 spice8 (Stage 2: 8-peak finder trained on SPICE shots): benchmark run list, Stage 2 shards
   from spice/reverse (v6 deck), copied U-Net check and the win-rule baseline: `RUNBOOK_vfe_peak_ml-DETAIL-steps-143-145.md`
+- Steps 146–149, m18 spice8 continued: the full 100k-shot model trained on a CERN GPU (lxplus HTCondor), its copy and
+  scores (fails both parts of the win rule), the error anatomy (C/D gap of the synthetic data, card B unconfident at
+  11–12 V), and the no-zoom ablation job: `RUNBOOK_vfe_peak_ml-DETAIL-steps-146-149.md`
 
 The card, `RUNBOOK_vfe_peak_ml.md`, holds only steps 1, 70, 86, 87, 95 and 96: the chain that rebuilds and checks
 today's candidate, `v2.4-merged` (Conventions).
@@ -131,19 +134,11 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-conventions.md`; new conventions go there.
 ## Gotchas
 
 In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there, except Google Docs / `gdocs` / Docs API ones,
-which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`.
+which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`, and m18 spice8 ones (steps 143 on), which go to
+`RUNBOOK_vfe_peak_ml-DETAIL-gotchas-m18.md`.
 
 ## Changelog
 
-- 2026-11-28 — Steps 80–85 added (new detail file `…-steps-80-85.md`): fresh lxplus clone `lvr-tester_20261128` with my
-  33 changed tester files (tests: the same 14 failures as `main` 3bbad75); `v2.2-onehump` scored on every shot of all
-  820 confirmed A runs (`score_v20_on_eos.py --all-shots`, 16,400 shots); release gates T2, T3 and T4 (the 267 new A
-  runs of 25–27 Nov, 12 chunks) pass; `--run-dir` in `plot_v22_relative_and_burnin.py`, `validate_v22_suite.py` (with
-  `--replot`) and `plot_discrepancy_v22.py`; new `diagnostics/plot_v22_test_sets.py`; P01/P02 hump confidence cut
-  (`--min-hump-confidence`, default 0) in the scoring, burn-in and test-set scripts, and the no-cut vs cut table of the
-  52 P01/P02 burn-in rows (new `diagnostics/compare_min_hump_confidence.py`); 8-page report
-  `writeup/outputs/lvr_peak_ml_v2_2_report.pdf`. Step 79 now listed in the card header, the Overview and the Steps
-  section. One convention, one gotcha.
 - 2026-12-01 — Steps 86–93 added (new detail file `…-steps-86-93.md`): lone pseudo label moved to P01 in the tester's
   `pseudo.py` (one test added), pseudo P0 windows rebuilt; `v2.3-lonehump` (seed 1), a control on the old windows and
   seeds 2–3 of both trained and exported locally; `--shots-csv` in `ml_validate.py`; T1 validation
@@ -293,6 +288,15 @@ which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`.
   one), copied `PeakUNetN` checked equal (0.000e+00), production card-net baseline on T1 (A1 0.92893, B1 1.0,
   A2 0.99958, B2 1.0) and the win rule fixed before training. Gotchas +6. Oldest active changelog line (2026-11-25,
   steps 75–78) moved to archive.
+- 2026-12-04 — Steps 146–149 added (new detail file `…-steps-146-149.md`): the full m18 model `full_100k` (card A from
+  seven per-card templates, 0.5 A zoom channel, current weight 10) trained on a CERN GPU through lxplus HTCondor
+  (`run_train.sh`, `train.sub`; 1,059 s, best epoch 18); copied from EOS with md5 checks and scored: win rule part 1
+  passes only card B1, part 2 fails (closure 0.395 A against a 0.110 A limit); new
+  `diagnostics/m18_error_anatomy.py`: synthetic C1 → D1 gap twice the real one, card B unconfident at 11–12 V; the
+  no-zoom ablation submitted (result pending). The six m18 gotchas moved word for word from `…-gotchas.md` into the new
+  `…-gotchas-m18.md` (that file 37.1 → 34.0 KB), plus 6 new ones; history paragraph for steps 143–149; conventions +2.
+  Steps index: thirty-one files (the count, stale at twenty-eight since steps 140–142, corrected). Oldest active
+  changelog line (2026-11-28, steps 80–85) moved to archive.
 
 ## Changelog (archive)
 

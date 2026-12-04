@@ -193,3 +193,15 @@ catalog, not a DigiKey article; the TDK quote comes from TDK's Electronics ABC p
 Johanson quote now matches its source; Genenko et al. (2015), a PZT/BNT/KNN review, no longer backs the DC-bias
 two-stage claim, which now rests on Tsurumi et al. (2005, 2008) as they state it; and the dead TDK links point at
 live pages.
+
+Steps 143–149 (2026-12-04) start Stage 2 of my SPICE → 8-peak finder → burn-in plan: the m18 spice8 finder, a copy of
+the production U-Net with 25 outputs (visible peak and branch apex of eight converters, nine unmixed currents), trained
+only on shots of my Stage 1 circuit and scored on the existing real benchmarks with a win rule fixed before training
+(steps 143–145). An early model on 10k shots of the pooled v6 deck found no real A1 or B1: that card A is a 63-card
+average with humps 2–3 times too smooth. Card A then came from seven per-card fits, and the model got a 0.5 A zoom
+input channel. The full model, trained on 100k such shots on a CERN GPU (step 146), fails both parts of the win rule:
+of the eight rows only the card peak B1 passes, and the C2/D2 audit fails (step 147). The error anatomy (step 148)
+shows two sim-to-real problems: the synthetic C1 → D1 gap is about twice the real P01 → P02 gap, so the network puts
+the second hump 0.8 ms late; and card B's A2 and B2 lose confidence at 11–12 V. A no-zoom ablation on the same shards
+tests the second (step 149); the first sent the simulator back to the LVR v5 schematics (spice/reverse runbook steps
+24–26).
