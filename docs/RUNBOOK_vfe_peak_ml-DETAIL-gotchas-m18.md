@@ -56,11 +56,21 @@
   one-hump shots "two" (steps 147–148).
   **Cause:** the training shots' C1 → D1 gap (median 1.09 ms) is about twice the real P01 → P02 gap (0.52 ms); the
   card-A templates' C1/D1 delays come from single-run fits with no gap constraint.
-  **Fix (in progress):** the simulator rebuilt from the LVR v5 schematics (spice/reverse runbook steps 24–26); no new
-  shards yet.
+  **Fix (open):** the simulator rebuilt from the LVR v5 schematics (spice/reverse runbook steps 24–26) puts the C/D
+  humps right on average, but its per-run templates (steps 27–31, 2026-12-05) give either late or too flat card humps,
+  so there are no new shards yet.
 - **Symptom:** card B's A2 and B2 lose confidence at 11–12 V on real shots (B2 confident on 96 % of replay shots at
   9 V, on none at 12 V), although `early_10k` found B2 on every T1 shot (steps 147–148).
   **Cause:** not the zoom channel alone (step 149): without it B2 holds through 11 V (95 % confident) but A2 is lost
   at every voltage (15 % at 9 V, none at 11–12 V); with it, the other way round. Both 100k models score card B alike
   on synthetic validation, so real card-B shots likely sit outside the training distribution (UNVERIFIED).
   **Fix:** none yet; the current weight, the card-A templates and the data size are not ablated.
+- **Symptom:** found on 2026-12-05 before any new training: the C2/D2 audit (win rule part 2) checks the network's
+  shifts between settings against the v5 prediction, which moves C2 and D2 alike from 12 V to 9 V (+0.662 and +0.663
+  ms, spice/reverse `diagnostics/2026-12-04_v5_apex_times.json`); the real T1 medians move the C humps (P02) +0.63 ms
+  but the D humps (P01) only +0.44 ms, and the schematic deck's fit 4 moves C2 +0.59 ms and D2 +0.13 ms.
+  **Cause:** v5 starts all C/D chips from one common trigger, so it cannot move C and D by different amounts; a
+  network that finds the real D2 hump would miss the v5 reference at 9 V by about 0.2 ms, past the 0.05 ms tolerance.
+  **Fix:** decided for the next training, before it runs: part 2 is reported against both the v5 reference (as fixed
+  on 2026-12-04) and the real T1 shifts (C2 ↔ P02, D2 ↔ P01), side by side. The mapping assumes card B's C/D humps move
+  like the real combined humps (UNVERIFIED); `diagnostics/m18_c2d2_audit.py` still reads only the v5 file.

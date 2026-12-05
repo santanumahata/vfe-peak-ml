@@ -206,3 +206,16 @@ the second hump 0.8 ms late; and card B's A2 and B2 lose confidence at 11–12 V
 (step 149) shows that the zoom channel is not the single cause of the second: without it B2 holds through 11 V and A2
 is lost at every voltage. The first sent the simulator back to the LVR v5 schematics (spice/reverse runbook steps
 24–26).
+
+On 2026-12-05 I tried to build the next m18 training set from the schematic deck (spice/reverse runbook steps
+27–31): per-run templates fitted to the 43 replay runs that are in no benchmark set, every shot smoothed around its
+template, half of the after-burn-in shots moved back to before-burn-in timing by the Stage 1 burn-in shift, the
+production missing-tower modes, and labels at the deck's own hump time. Before any training I checked 2,000-shot smoke
+shards against T1 with `diagnostics/m18_p0_geometry.py` and `m18_sharpness.py`, and both template sets failed. Fitted
+to the current alone, the templates put card A's humps about 1 ms late (the deck builds the B1 hump with A1's charge),
+although the training runs' own finder times sit at or before T1. Pinned to those times, the templates are on time,
+but their A1, B1 and A2 humps are 39–85 % less sharp than real (A1 0.13–0.36 A against 0.57–0.84 A), and C1 and D1
+are both visible on 1–3 % of shots against a two-hump share of 54–88 % on T1; a charge-pulse option of the deck did
+not change that. So no shards were generated at scale and no model was trained; a Stage 1 study of the card-hump
+shape comes first. On the way I found that win-rule part 2 rests on a v5 shift that the real D hump does not follow
+at 9 V (gotchas): from the next training on, part 2 is reported against both v5 and the real T1 shifts.

@@ -140,11 +140,6 @@ which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`, and m18 spice8 ones (
 
 ## Changelog
 
-- 2026-12-01 — Steps 94–97 added (new detail file `…-steps-94-97.md`): hump-state read-out in the tester's
-  `peak_model.py` (`hump_state`, nine hand-made cases), `ml_retrain.py export --hump-state`, hump columns in
-  `ml_validate.py --shots-csv`, five tests; `v2.4-merged` exported with v2.3's weights; evaluation
-  `diagnostics/validate_v24_hump_state.py`: 3 of 6 done criteria fail narrowly; `diagnostics/diagnose_v24_silent_losses.py`:
-  the 25 unflagged losses are P0-network misses that v2.3 shares, not the read-out's tests. Nothing shipped.
 - 2026-12-01 — Step 98 added; detail file renamed `…-steps-94-97.md` → `…-steps-94-98.md`: the merged hump on the
   plot panel (one magenta triangle; both network humps hollow on review shots) and in `ml/ml_peaks.csv` (10 hump
   columns), one column builder `peak_model.hump_state_columns` shared with `ml_validate.py --shots-csv`, 10 new tests
@@ -296,6 +291,13 @@ which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`, and m18 spice8 ones (
   card B's loss: card-B gotcha in `…-gotchas-m18.md` tightened (fix still open), history paragraph and steps index
   updated, status-check and scoring commands added to step 149. Oldest active changelog line (2026-12-01, steps
   86–93) moved to archive.
+- 2026-12-05 — No new step: the next m18 training set from the schematic deck (spice/reverse runbook steps 27–31)
+  failed its pre-training checks (`m18_p0_geometry.py`, `m18_sharpness.py` on smoke shards), so no shards were
+  generated at scale and nothing was trained; history paragraph added; the C/D-gap gotcha's fix updated; new gotcha:
+  win-rule part 2's v5 reference moves C2 and D2 alike at 9 V, unlike the real D hump, so from the next training part
+  2 is reported against both v5 and the real T1 shifts. The GPU job for that training is written on lxplus
+  (`run_train_v7.sh`, `train_v7.sub`), not submitted. Oldest active changelog line (2026-12-01, steps 94–97) moved to
+  archive.
 
 ## Changelog (archive)
 

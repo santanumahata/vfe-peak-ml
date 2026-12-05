@@ -161,3 +161,8 @@ verbatim, appended at the end (oldest first). Split out of the main detail on 20
   `score_t4_eye_check.py`) and lone P02 count (`count_lone_p02_t4.py`); 17-page report
   `writeup/outputs/lvr_peak_ml_t4_vs_finder_report.pdf` (`writeup/make_t4_vs_finder_report.py`). Nothing shipped. One
   gotcha (ssh exit 255).
+- 2026-12-01 — Steps 94–97 added (new detail file `…-steps-94-97.md`): hump-state read-out in the tester's
+  `peak_model.py` (`hump_state`, nine hand-made cases), `ml_retrain.py export --hump-state`, hump columns in
+  `ml_validate.py --shots-csv`, five tests; `v2.4-merged` exported with v2.3's weights; evaluation
+  `diagnostics/validate_v24_hump_state.py`: 3 of 6 done criteria fail narrowly; `diagnostics/diagnose_v24_silent_losses.py`:
+  the 25 unflagged losses are P0-network misses that v2.3 shares, not the read-out's tests. Nothing shipped.
