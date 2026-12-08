@@ -1,0 +1,502 @@
+%% DAQ update proposal for Onur: the default finder against the new two-network finder for the early hump (P02).
+%% Build from src/: pdflatex -interaction=nonstopmode -output-directory=../outputs daq_proposal_pair.tex   (run twice)
+%% Numbers: scratch/2026-12-08_tester_ensemble_r3/*.log (finder vs pair, thresholds, timing, cache check, GUI check),
+%% outputs/real/m17_burnin_rc/phase1/benchmark_table.csv, outputs/real/m10_v2_3/run_2026-12-01/report/numbers.json,
+%% outputs/real/m17_burnin_rc/summary.md:92.
+\input{preamble_metropolis_daq.tex}
+
+\title{LVR tester DAQ update proposal}
+\subtitle{The early hump (P02): default finder and a new two-network finder, side by side}
+\author{Santanu Mahata}
+\institute{For Onur and the LVR QC group}
+\date{8 December 2026}
+
+\begin{document}
+\maketitle
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{I propose a second opinion on one peak, with the finder still in charge}
+  \begin{itemize}\footnotesize
+    \item \hl{Onur's peak finder stays the default.} Every verdict and every stored result stays the finder's.
+    \item A \gold{new finder} of two small networks runs beside it in \gold{shadow mode}.
+    \item Only the \gold{early hump before the first card peak} is compared for now: the finder's peak 0 against
+          the new finder's P02, or its merged hump when it reports one.
+    \item When a run finishes, shots where the two differ by more than \gold{0.02\,ms} are listed. The operator
+          picks Finder, Model or Neither; the answer is stored per shot with the operator's name.
+    \item \hl{CONFIRM is never locked.} A shot left unanswered is stored as \code{not_reviewed}.
+    \item The two network files (10.5\,MB each) stay outside the repository; a specification file lists them
+          with a checksum each. A missing or altered file means \hl{finder only}.
+    \item Two merge requests: (1) the code, \hl{switched off}; (2) one line that switches it on.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Words I use: P0, P01, P02 and the card peaks}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \begin{itemize}\scriptsize
+        \item \lead{A1, B1, A2, B2}: the four card peaks of the input current.
+        \item \lead{P0} (peak 0): the one early peak the default finder reports before A1, the
+              \gold{tallest} candidate (setting \code{selection: tallest}).
+        \item Before A1 there are often \gold{two humps}: \lead{P01} from converter C and \lead{P02} from
+              converter D of card A.
+        \item The new finder names P01 and P02, or reports \gold{one merged hump} when it cannot tell them apart.
+        \item The live review compares \gold{finder P0} with \gold{new P02} (or the merged hump).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{daq_pair_panel_run00729.png}\\[2pt]
+      \whitecap{Run 00729, shot 11, 11\,V. Triangles: the new finder's P01 (15.038\,ms) and P02 (15.527\,ms).
+      Dotted line: the finder's peak 0 (15.031\,ms), on P01.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{The default finder reports one peak 0; on two-hump shots it is sometimes P01}
+  \begin{itemize}\small
+    \item The finder looks for one peak 0 and keeps the \gold{tallest} candidate under half of A1's height.
+    \item On a two-hump shot P01 can be the taller hump; the finder's peak 0 then sits on P01, not P02.
+    \item On my 2,392 labelled shots, of 1,826 two-hump shots the finder's peak 0 sits on \limit{P01 on 214}
+          (11.7\,\%), at P02 on 1,515 (83.0\,\%) and elsewhere on 97.
+    \item That is \gold{not a bug} in the finder: it answers "which early peak is tallest", while the burn-in
+          question is about \gold{P02}. The new finder answers that question directly.
+  \end{itemize}
+  \vspace{4pt}
+  {\scriptsize Today's peak-0 settings of the finder (unchanged by this proposal):}\\[2pt]
+  {\tiny
+  \begin{tabularx}{\linewidth}{@{}lrlr@{}}
+    \toprule
+    \thead{setting} & \thead{value} & \thead{setting} & \thead{value}\\\midrule
+    \code{selection} & tallest & \code{max_amplitude_fraction_of_first_peak} & 0.50\\
+    \code{smoothing_ms} & 0.08 & \code{max_gap_to_first_peak_ms} & 2.5\\
+    \code{guard_before_first_peak_ms} & 0.03 & \code{trough_lookback_ms} & 2.0\\
+    \code{prominence_fraction_of_first_peak} & 0.02 & \code{shoulder_fraction} & 0.12\\\bottomrule
+  \end{tabularx}}
+  % \src{lvr-tester configuration/base/measurement_base.yaml:199-323}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\partdivider{Part 1}{How the new finder decides}
+
+\begin{frame}{The new finder: one card network, two hump networks, one vote, one size test}
+  \begin{enumerate}\small
+    \item \lead{Card peaks}: one shared network finds A1, B1, A2, B2, once per shot (the same card network in
+          every model of my study).
+    \item \lead{Two hump networks} (\code{cr_median_s1}, and \code{all_runs_s1} trained on all runs), both
+          without ripple input, each name a hump from confidence 0.40 and say "two humps", "one merged hump" or
+          "none", with times. Each already applies the label size rules: a hump at least \gold{0.06\,A} above the
+          fitted background, the smaller at least \gold{0.25$\times$} the taller, at most \gold{0.9\,ms} apart.
+    \item \lead{Vote}: the state with more votes wins; a 1--1 tie goes to the more confident network. The time is
+          the median of the agreeing networks (with two: their mean).
+    \item \lead{Flat-and-low test}: after a "two" vote, a hump that is both flat and low is dropped (next slide).
+  \end{enumerate}
+  \vspace{2pt}
+  {\small Two flags ask a human to look:}
+  \begin{itemize}\scriptsize
+    \item \gold{disagreement}: fewer than two thirds agree (with two networks: \limit{any split}), or their times
+          spread by more than 0.02\,ms;
+    \item \gold{review}: at least half of the agreeing networks ask for review themselves.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{A small ledge is not called a hump: the flat-and-low test}
+  \begin{itemize}\small
+    \item After a vote of two humps, each hump is checked on the smoothed trace. It is \gold{dropped} only when
+          both hold:
+      \begin{itemize}\scriptsize
+        \item \gold{flat}: a parabola fitted over $\pm$0.10\,ms around it bends by less than \gold{2\,A/ms$^2$},
+              or has no top inside that window;
+        \item \gold{low}: it rises less than \gold{0.05\,A} above the lowest point between the two humps.
+      \end{itemize}
+    \item The shot is then reported as \hl{one merged hump at the other hump}.
+    \item Either property alone keeps the hump: a low but sharp hump, or a flat but tall shoulder, stays a hump.
+  \end{itemize}
+  \vspace{4pt}
+  {\scriptsize
+  \begin{tabularx}{\linewidth}{@{}lYrrl@{}}
+    \toprule
+    \thead{run 01205, 9\,V} & \thead{} & \thead{curvature [A/ms$^2$]} & \thead{rise [A]} & \thead{verdict}\\\midrule
+    P01 & sharp and tall & $-16.68$ & 0.238 & \hl{kept}\\
+    P02 & flat and low & $-1.10$ & 0.034 & \limit{dropped}\\\bottomrule
+  \end{tabularx}}\\[3pt]
+  {\scriptsize Without the test this shot was voted "two" (P01 15.377\,ms, P02 16.074\,ms); with it, one merged hump.}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{A second hump seen at low confidence: run 01179, 12\,V}
+  \begin{itemize}\scriptsize
+    \item My picks (sure): P01 14.975\,ms, P02 15.625\,ms. Before the fix the pair reported \limit{one merged hump at
+          P01} (14.974\,ms); so did v2.4.
+  \end{itemize}
+  {\scriptsize
+  \begin{tabularx}{\linewidth}{@{}lYl@{}}
+    \toprule
+    \thead{network} & \thead{its answer} & \thead{second hump it found}\\\midrule
+    cr\_median\_s1 & \hl{two}: P01 14.973\,ms, P02 15.641\,ms & confidence 0.52, 0.329\,A above background\\
+    all\_runs\_s1 & merged at 14.974\,ms (confidence 0.96), review flag & 15.597\,ms, \limit{confidence 0.43}, 0.305\,A\\\bottomrule
+  \end{tabularx}}
+  \vspace{4pt}
+  \begin{itemize}\scriptsize
+    \item A hump was named only from confidence \gold{0.5}; 0.43 was "half seen". The 1--1 tie then went to
+          merged, because a "two" vote weighs its weaker hump (0.52) and the merged vote 0.96.
+    \item \hl{Fix}: both networks name a hump from confidence \gold{0.40}, set in the pair's specification file
+          (network files untouched; the model's own P0 keeps 0.5). Run 01179 is now \hl{two}, P02 15.619\,ms.
+  \end{itemize}
+  {\tiny
+  \begin{tabularx}{\linewidth}{@{}lYrrrrr@{}}
+    \toprule
+    \thead{rule} & \thead{} & \thead{one-hump called two} & \thead{two-hump P02 right} & \thead{eye as picked}
+      & \thead{sure as picked} & \thead{run 01179}\\\midrule
+    naming from 0.5 & before & 8 & 1,719 & 118 & 29 & merged\\
+    a tie goes to "two" when the other half-sees it & rejected & 20 & 1,732 & 117 & 30 & two\\
+    \rowdead naming from 0.40 (a lone hump needs 0.5) & \hl{proposed} & 11 & \hl{1,733} & 118 & \hl{30} & \hl{two}\\\bottomrule
+  \end{tabularx}}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{A lone weak hump: run 01222, 10\,V}
+  \begin{itemize}\scriptsize
+    \item My picks (unsure): P01 14.955\,ms, P02 15.475\,ms. Finder peak 0: 14.948\,ms. With naming from 0.40 the
+          pair reported \limit{one merged hump at 15.808\,ms}, on the foot of A1's rise.
+  \end{itemize}
+  {\scriptsize
+  \begin{tabularx}{\linewidth}{@{}lYY@{}}
+    \toprule
+    \thead{network} & \thead{hump near 14.94\,ms} & \thead{hump near 15.81\,ms}\\\midrule
+    cr\_median\_s1 & confidence 0.64, \limit{0.053\,A} above background & \limit{confidence 0.48}, 0.125\,A\\
+    all\_runs\_s1 & confidence 0.69, \limit{0.053\,A} above background & confidence 0.35, 0.125\,A\\\bottomrule
+  \end{tabularx}}
+  \vspace{4pt}
+  \begin{itemize}\scriptsize
+    \item The early hump is under the \gold{0.06\,A} size floor in both networks. The later one passes it, and
+          cr\_median\_s1 named it only because naming now starts at 0.40.
+    \item \hl{Fix}: the lower threshold names only a \hl{partner} of a hump that reaches \gold{0.5}; a lone (merged)
+          hump still needs 0.5. Run 01222 now gives \hl{no hump}, with the review flag.
+  \end{itemize}
+  {\tiny
+  \begin{tabularx}{\linewidth}{@{}lYrrrrr@{}}
+    \toprule
+    \thead{rule} & \thead{} & \thead{one-hump called two} & \thead{two-hump P02 right} & \thead{eye as picked}
+      & \thead{sure as picked} & \thead{run 01222}\\\midrule
+    naming from 0.40 & before & 11 & 1,733 & 118 & 30 & merged\\
+    height above the low point of the 0.5\,ms before, $\ge$0.05\,A & rejected & 11 & 1,718 & 117 & 30 & not run\\
+    \rowdead a lone hump needs 0.5 & \hl{proposed} & 11 & \hl{1,733} & 118 & \hl{30} & \hl{none}\\\bottomrule
+  \end{tabularx}}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Which two networks, and a caution about how I chose them}
+  \vspace{0pt}% keeps the next braced group from being read as the frame subtitle
+  {\scriptsize
+  \begin{tabularx}{\linewidth}{@{}lYrrrr@{}}
+    \toprule
+    \thead{network} & \thead{input besides the current} & \thead{\shortstack[r]{eye picks\\exact}}
+      & \thead{\shortstack[r]{two-hump called\\two, placed}} & \thead{\shortstack[r]{one-hump\\called two}}
+      & \thead{\shortstack[r]{42 sure\\shots}}\\\midrule
+    cr\_median\_s1 & median background, no ripple input & \hl{92.19\,\%} & 91.68\,\% & 4.48\,\% & 69.05\,\%\\
+    all\_runs\_s1 & same input, trained on all runs & 90.63\,\% & \hl{92.94\,\%} & 3.41\,\% & 69.05\,\%\\\midrule
+    \multicolumn{2}{@{}l}{acceptance limits} & $\ge$89.58\,\% & $\ge$90.73\,\% & $\le$4.84\,\% & --\\
+    \multicolumn{2}{@{}l}{15-network ensemble R3 (before)} & 90.62\,\% & 93.04\,\% & 3.41\,\% & 71.43\,\%\\\bottomrule
+  \end{tabularx}}
+  \vspace{3pt}
+  {\tiny Partner for \code{all_runs_s1}, with the flat-and-low test, naming from 0.5 (counts on the same benchmark):\par}
+  {\tiny
+  \begin{tabularx}{\linewidth}{@{}lYrrr@{}}
+    \toprule
+    \thead{partner} & \thead{ripple input} & \thead{one-hump called two (558)} & \thead{two-hump called two (1,826)}
+      & \thead{flagged (2,392)}\\\midrule
+    \rowdead cr\_median\_s1 (chosen) & no & 8 & 1,692 & 112\\
+    cr\_median\_s2 & no & 9 & 1,706 & 124\\
+    ripple\_shape\_score\_s2 & yes & 7 & 1,683 & 129\\
+    all\_inputs\_s3 (all inputs) & yes & 9 & 1,684 & 146\\\bottomrule
+  \end{tabularx}}
+  \vspace{3pt}
+  \begin{itemize}\scriptsize
+    \item Both pass all three acceptance limits and need \hl{no ripple input}, so no per-voltage ripple references.
+    \item \limit{Caution}: I picked them on the same benchmark I score them on below. Their scores are
+          \limit{optimistic}; the 15-network R3 was chosen by a rule fixed before looking.
+  \end{itemize}
+  % \src{outputs/real/m17_burnin_rc/phase1/benchmark_table.csv (single networks: key mode map; R3: blind)}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\partdivider{Part 2}{Default finder against new finder}
+
+\begin{frame}{Same shots, same question: is the reported early peak at the right place?}
+  \begin{itemize}\scriptsize
+    \item \gold{Reported peak}: finder = its peak 0; new = its P02, else its merged hump (as the live review).
+    \item \gold{Target}: two-hump shot = the labelled or eye-picked P02; one-hump shot = the single hump.
+          \gold{Right} = within 0.02\,ms.
+  \end{itemize}
+  {\scriptsize
+  \begin{tabularx}{\linewidth}{@{}lYrrrrrr@{}}
+    \toprule
+    \thead{shots} & \thead{} & \thead{n} & \thead{finder right} & \thead{new right} & \thead{finder on P01}
+      & \thead{new on P01} & \thead{new: no peak}\\\midrule
+    labelled (T1) & two-hump & 1,826 & 82.97\,\% & \hl{94.91\,\%} & \limit{214} & 58 & 5\\
+    labelled (T1) & one-hump & 558 & 93.91\,\% & \hl{96.06\,\%} & -- & -- & 6\\
+    my clear eye picks & two-hump & 101 & 83.17\,\% & \hl{95.05\,\%} & \limit{14} & 5 & 0\\
+    my clear eye picks & one-hump & 27 & \hl{100.00\,\%} & 96.30\,\% & -- & -- & 0\\
+    sure shots, 25--27 Nov & two-hump & 39 & 94.87\,\% & \hl{100.00\,\%} & 1 & 0 & 0\\
+    sure shots, 25--27 Nov & one-hump & 3 & 100.00\,\% & 100.00\,\% & -- & -- & 0\\\bottomrule
+  \end{tabularx}}
+  \vspace{4pt}
+  \begin{itemize}\scriptsize
+    \item The labelled shots are validation shots in 117 runs; the eye picks are mine; the 42 sure shots of
+          25--27 November were never used in training.
+    \item The finder's peak 0 for the labelled and eye shots was recorded when my data set was built; I have not
+          checked that the finder's settings then equal today's.
+  \end{itemize}
+  % \src{scratch/2026-12-08_tester_ensemble_r3/score_finder_vs_pair.log}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Per input voltage: the gain is largest at 9\,V, smallest at 10\,V}
+  \vspace{0pt}% keeps the next braced group from being read as the frame subtitle
+  {\scriptsize
+  \begin{tabularx}{\linewidth}{@{}lYrrrrrr@{}}
+    \toprule
+    \thead{Vin} & \thead{labelled shots} & \thead{n} & \thead{finder right} & \thead{new right}
+      & \thead{finder on P01} & \thead{new on P01} & \thead{new: no peak}\\\midrule
+    9\,V & two-hump & 454 & 75.33\,\% & \hl{92.51\,\%} & \limit{91} & 18 & 3\\
+    10\,V & two-hump & 324 & 89.51\,\% & \hl{91.36\,\%} & 28 & 22 & 2\\
+    11\,V & two-hump & 523 & 84.70\,\% & \hl{97.71\,\%} & \limit{49} & 8 & 0\\
+    12\,V & two-hump & 525 & 83.81\,\% & \hl{96.38\,\%} & \limit{46} & 10 & 0\\\midrule
+    9\,V & one-hump & 144 & \hl{98.61\,\%} & \limit{94.44\,\%} & -- & -- & 1\\
+    10\,V & one-hump & 268 & 91.04\,\% & \hl{95.15\,\%} & -- & -- & 5\\
+    11\,V & one-hump & 73 & 94.52\,\% & \hl{98.63\,\%} & -- & -- & 0\\
+    12\,V & one-hump & 73 & 94.52\,\% & \hl{100.00\,\%} & -- & -- & 0\\\bottomrule
+  \end{tabularx}}
+  \vspace{6pt}
+  \begin{itemize}\small
+    \item Two-hump shots: the new finder is right more often at every voltage; at 10\,V by 6 shots.
+    \item One-hump shots at 9\,V: the \limit{finder is better} (142 against 136 of 144).
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Where the new finder is not better, stated plainly}
+  \begin{itemize}\small
+    \item \limit{One-hump shots at 9\,V}: finder 98.61\,\%, new 94.44\,\% (7 elsewhere and 1 with no peak, of 144).
+    \item \limit{My one-hump eye picks}: finder 27 of 27, new 26 of 27.
+    \item \limit{No peak at all}: the new finder reports nothing on 5 two-hump and 6 one-hump labelled shots; the
+          finder always reports a peak 0.
+    \item \limit{Still on P01}: the new finder sits on P01 on 58 of 1,826 two-hump shots (finder: 214); at 10\,V
+          on 22 (finder: 28).
+    \item \limit{More review flags}: on the 60 eye-check shots of 25--27 November, 5 merged shots carry the review
+          flag (15-network R3: 3), because one of two networks asking is already half.
+    \item \limit{Optimistic scores}: the two networks were chosen on this benchmark.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{The card peaks do not change: earlier comparisons with the finder}
+  \vspace{0pt}% keeps the next braced group from being read as the frame subtitle
+  {\small 5,340 shots of 25--27 November (267 runs), model v2.3 against the finder (finder = reference),
+  5,307 shots compared:\par}\vspace{3pt}
+  {\scriptsize
+  \begin{tabularx}{0.82\linewidth}{@{}lYrrr@{}}
+    \toprule
+    \thead{peak} & \thead{n} & \thead{within 0.02\,ms} & \thead{within 0.05\,ms} & \thead{within 0.1\,ms}\\\midrule
+    P0 & 5,307 & 94.25\,\% & 95.95\,\% & 96.78\,\%\\
+    A1 & 5,307 & 93.05\,\% & 99.06\,\% & 99.85\,\%\\
+    B1 & 5,287 & 100.00\,\% & 100.00\,\% & 100.00\,\%\\
+    A2 & 5,307 & 99.98\,\% & 100.00\,\% & 100.00\,\%\\
+    B2 & 5,307 & 100.00\,\% & 100.00\,\% & 100.00\,\%\\\bottomrule
+  \end{tabularx}}
+  \vspace{6pt}
+  \begin{itemize}\scriptsize
+    \item Burn-in: the shifts of A1 and B1 measured by the study's card network match the finder's within
+          \hl{0.0031\,ms}.
+    \item The new finder uses that same shared card network, and the review touches \gold{P02 only}: the card
+          peaks, and every verdict built on them, stay the finder's.
+    \item This table was measured with v2.3, not with the new finder; P0 here is the model's own P0, not P02.
+  \end{itemize}
+  % \src{outputs/real/m10_v2_3/run_2026-12-01/report/numbers.json agreement_all; outputs/real/m17_burnin_rc/summary.md:92}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{From 15 networks to 2: fewer false humps, 15$\times$ faster}
+  \vspace{0pt}% keeps the next braced group from being read as the frame subtitle
+  {\scriptsize
+  \begin{tabularx}{\linewidth}{@{}lYrrrrr@{}}
+    \toprule
+    \thead{ensemble} & \thead{size test after the vote} & \thead{\shortstack[r]{one-hump\\called two (558)}}
+      & \thead{\shortstack[r]{two-hump\\called two (1,826)}} & \thead{\shortstack[r]{eye: humps\\as picked (128)}}
+      & \thead{\shortstack[r]{sure: as\\picked (42)}} & \thead{\shortstack[r]{flagged\\(2,392)}}\\\midrule
+    15 networks (R3) & none & 19 & 1,735 & 118 & 31 & 78\\
+    15 networks (R3) & flat and low & 18 & 1,719 & 117 & 31 & 78\\
+    2 networks & none & 13 & 1,715 & 118 & 29 & 112\\
+    2 networks & flat and low & 8 & 1,692 & 118 & 29 & 112\\
+    2 networks & flat and low, naming from 0.40 & 11 & 1,711 & 118 & 30 & 110\\
+    \rowdead 2 networks & \hl{as above, a lone hump needs 0.5 (proposed)} & \hl{11} & 1,709 & 118 & 30 & 113\\\bottomrule
+  \end{tabularx}}
+  \vspace{4pt}
+  {\scriptsize
+  \begin{tabularx}{\linewidth}{@{}lYrr@{}}
+    \toprule
+    \thead{time, on my laptop} & \thead{} & \thead{15 networks} & \thead{2 networks}\\\midrule
+    loading the networks (once per session) & & 1.01--1.06\,s & \hl{0.09--0.10\,s}\\
+    review of a 20-shot run in the tester window & & 21.1--22.7\,s & \hl{1.35--1.47\,s}\\
+    one shot, from the binned trace & & 0.42\,s & \hl{0.033\,s}\\\bottomrule
+  \end{tabularx}}\par\vspace{3pt}
+  {\tiny "Flagged": the disagreement flag; with two networks every split is flagged. Times: three runs each, not on
+  the bench PC.}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\partdivider{Part 3}{In the tester}
+
+\begin{frame}[fragile]{Merge request 1: the code, switched off}
+  \vspace{0pt}% keeps the next braced group from being read as the frame subtitle
+  {\scriptsize Against today's tester: \gold{41 files}, +7,812 / $-$41 lines, because it brings the model code and its
+  tests. The ensemble is one module of 284 lines and a 40-line specification file. Three excerpts:}
+\begin{lstlisting}[style=diff]
+@@h@@ lvr_tester/ml/ensemble.py  (the vote)@@h@@
+@@a+ winner = max(VOTING_STATES, key=lambda state: (counts[state], weight_sums[state],a@@
+@@a+                                                -VOTING_STATES.index(state)))a@@
+@@a+ under_two_thirds = 3 * n_agree < 2 * len(rows)a@@
+@@a+ result["disagreement"] = bool(under_two_thirds or largest_mad_ms > disagreement_mad_ms)a@@
+@@h@@ lvr_tester/ml/ensemble.py  (the flat-and-low test)@@h@@
+@@a+ is_flat = (not tops_inside[hump]) or curvatures[hump] > float(settings["max_curvature_a_per_ms2"])a@@
+@@a+ is_low = rise_a < float(settings["min_rise_a"])a@@
+@@a+ dropped[hump] = is_flat and is_lowa@@
+@@h@@ lvr_tester/ui/main_window.py  (when a run reaches FINISHED)@@h@@
+@@a+ if awaiting and self.peak_source.currentData() != "off":a@@
+@@a+     self.plots.operator_fn = self.operator.texta@@
+@@a+     self.plots.begin_live_review()a@@
+\end{lstlisting}
+  {\scriptsize CONFIRM is enabled on the line above this hook and is not touched.}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}[fragile]{Merge request 2: one line switches it on}
+  \vspace{0pt}% keeps the next braced group from being read as the frame subtitle
+  {\small In \code{configuration/bench.yaml}:}
+\begin{lstlisting}[style=diff]
+@@h@@ peak_model:@@h@@
+@@d-  mode: "off"d@@
+@@a+  mode: "shadow"a@@
+    path: lvr_tester/ml/peak_ensemble_pair.json
+    weights_dir: internal/peak_ensemble_pair
+\end{lstlisting}
+  \begin{itemize}\small
+    \item Reverting this line restores today's behaviour.
+    \item With \code{mode: "off"}, or a network file missing or altered, the tester runs \hl{finder only}.
+    \item The two network files are copied once into \code{internal/peak_ensemble_pair/} on the bench PC.
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{whiteframe}{What the operator sees after a run}
+  \plotslide[0.78]{daq_pair_window_run00729.png}{Run 00729, shot 11, 11\,V, replayed offscreen. One plot: the
+  finder's marks and the new finder's P01 and P02 triangles. Below it the row
+  "P02 finder 15.031\,ms ML 15.527\,ms $\Delta$ +0.496\,ms" with Finder / ML / Neither.}
+\end{whiteframe}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{One run through the review}
+  \vspace{0pt}% keeps the next braced group from being read as the frame subtitle
+  {\small Run 00729, 20 shots, replayed in the tester's window with the new finder on:\par}\vspace{4pt}
+  {\scriptsize
+  \begin{tabularx}{0.6\linewidth}{@{}lYr@{}}
+    \toprule
+    \thead{Vin} & \thead{finder P0 against new P02} & \thead{shots}\\\midrule
+    9\,V & agree & 5\\
+    10\,V & agree & 5\\
+    11\,V & \gold{flagged} & 5\\
+    12\,V & \gold{flagged} & 5\\\bottomrule
+  \end{tabularx}}
+  \vspace{6pt}
+  \begin{itemize}\small
+    \item Left unanswered at CONFIRM: 10 stored as \code{agree}, 10 as \code{not_reviewed}.
+    \item The same counts as with the 15-network R3.
+    \item \gold{This is a demonstration of the window, not a performance figure.}
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Gallery: 60 eye-check shots of 25--27 November, sorted as the review sorts them}
+  \vspace{0pt}% keeps the next braced group from being read as the frame subtitle
+  {\scriptsize
+  \begin{tabularx}{\linewidth}{@{}lYrrr@{}}
+    \toprule
+    \thead{group} & \thead{what happens at the bench} & \thead{v2.4} & \thead{15 networks (R3)} & \thead{2 networks}\\\midrule
+    two humps, finder P0 = new P02 & no question & 26 & 28 & 25\\
+    two humps, finder P0 $\neq$ new P02 & operator is asked & 5 & 2 & 3\\
+    one merged hump & asked if finder P0 differs & 23 & 26 & 26\\
+    one merged hump, review flag & as above, flagged & 6 & 3 & 5\\
+    no hump named & -- & 0 & 1 & 1\\\bottomrule
+  \end{tabularx}}
+  \vspace{6pt}
+  \begin{itemize}\small
+    \item These 60 shots were chosen by category, so the counts are \limit{not rates}.
+    \item The next three slides show up to six of each group, drawn by the tester's own plot code.
+  \end{itemize}
+\end{frame}
+
+\begin{whiteframe}{Finder peak 0 and new P02 agree}
+  \plotslide[0.95]{daq_pair_gallery_agree.png}{Dotted line: finder peak 0. Filled triangles: the humps the new
+  finder names.}
+\end{whiteframe}
+
+\begin{whiteframe}{Finder peak 0 and new P02 differ: the operator is asked}
+  \plotslide[0.95]{daq_pair_gallery_flagged.png}{The three shots of the 60 in this group: runs 01171 (12\,V), 01179 (12\,V) and 01192 (10\,V). Run 01179: new P02 15.619\,ms, my pick 15.625\,ms, finder 15.597\,ms; 0.022\,ms apart, just over the 0.02\,ms tolerance.}
+\end{whiteframe}
+
+\begin{whiteframe}{The new finder reports one merged hump}
+  \plotslide[0.95]{daq_pair_gallery_merged.png}{Bottom row: with the review flag. When the merged hump and the finder's peak 0 differ by more than 0.02\,ms,
+  the operator is asked.}
+\end{whiteframe}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{What I checked, and what I did not}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \colhead{Checked}{cmsaccent}
+      \begin{itemize}\scriptsize
+        \item The tester's new finder, run itself on all \hl{2,562 benchmark shots}, gives exactly the counts I
+              predicted from my study's cached answers.
+        \item \hl{144 tests} of the model and the operator window pass.
+        \item The window was run offscreen on a real run (00729).
+        \item Timing on my laptop: 1.35--1.47\,s for a 20-shot review.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \colhead{Not checked}{limitcrimson}
+      \begin{itemize}\scriptsize
+        \item A real bench run.
+        \item The time on the bench PC, and the per-point model step during acquisition.
+        \item How often the finder sits on P01 at the bench; each such shot raises a question.
+        \item Scores on shots not used to choose the two networks.
+        \item That the finder settings behind my stored peak 0 equal today's.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{What I ask for}
+  \begin{enumerate}\small
+    \item A review of \gold{merge request 1} (the code, switched off).
+    \item A \gold{shadow-mode period} at the bench with merge request 2, to count how often operators are asked
+          and what they answer.
+    \item A place on the bench PC for the two network files (about 21\,MB).
+    \item A decision on the finder threshold changes and the burn-in limits (next two boxes).
+  \end{enumerate}
+  \vspace{6pt}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      \fcolorbox{lightgrey}{white}{\parbox{0.92\linewidth}{\scriptsize\centering\vspace{10pt}
+        \textcolor{lightgrey}{\textbf{Finder threshold changes}: today and proposed}\vspace{10pt}}}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \fcolorbox{lightgrey}{white}{\parbox{0.92\linewidth}{\scriptsize\centering\vspace{10pt}
+        \textcolor{lightgrey}{\textbf{Burn-in limits} I proposed}\vspace{10pt}}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

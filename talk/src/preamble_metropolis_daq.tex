@@ -1,0 +1,109 @@
+% preamble_metropolis_daq.tex: stock Metropolis theme (matze/mtheme) for the DAQ update deck of 8 December 2026.
+% Same macros as preamble.tex; colour NAMES kept so the frame bodies need no edits.
+\documentclass[aspectratio=169,10pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}              % Fira Sans is not installed; Helvetica-like fallback
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, calc}
+\usetikzlibrary{decorations.pathmorphing, decorations.markings}
+\usepackage{pgfplots}\pgfplotsset{compat=1.16}
+\usepackage{listings}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{seqsplit}
+
+\graphicspath{{../plots/}}
+
+% ── Theme: stock Metropolis ──────────────────────────────────
+\usetheme[progressbar=frametitle, numbering=fraction, block=fill]{metropolis}
+
+% ── Palette: Metropolis defaults (dark teal text, orange accent) ──
+\definecolor{navydark}  {HTML}{23373B}   % Metropolis mDarkTeal: main text
+\definecolor{navymid}   {HTML}{E6EAEB}   % light fill: table rows, listing background
+\definecolor{cmsblue}   {HTML}{14717D}
+\definecolor{cmsaccent} {HTML}{14717D}   % teal for highlights
+\definecolor{cmsgold}   {HTML}{C25E00}   % darker Metropolis orange: readable on white
+\definecolor{lightgrey} {HTML}{5B6B70}
+\definecolor{offwhite}  {HTML}{F2F4F5}
+\definecolor{diffdel}   {RGB}{176, 32, 32}
+\definecolor{diffadd}   {RGB}{ 18,118, 52}
+\definecolor{diffhunk}  {RGB}{ 85, 95,115}
+\definecolor{leadblue}     {HTML}{0F4C81}   % lead-ins, applications, facilities
+\definecolor{limitcrimson} {HTML}{B91C1C}   % limitations, degradation, losses
+
+\setbeamerfont{frametitle}{size=\normalsize}   % shorter title bar: the deck's slides are dense
+\makeatletter\setlength{\metropolis@frametitle@padding}{1.3ex}\makeatother   % default 2.2ex
+\newcommand{\shorttitletext}{LVR tester DAQ update: default finder and new finder \quad$\cdot$\quad S. Mahata, 8 December 2026}
+\setbeamertemplate{footline}{}   % set below, after the theme
+
+% footline: short title left, Metropolis page number stays in the corner
+\setbeamertemplate{frame footer}{\tiny\shorttitletext}
+\hypersetup{colorlinks=true, urlcolor=cmsaccent, linkcolor=cmsaccent}
+\setbeamertemplate{itemize item}{\color{cmsgold}\scriptsize$\bullet$}
+\setbeamertemplate{itemize subitem}{\color{cmsaccent}\footnotesize$\bullet$}
+
+% ── Macros (same as preamble.tex) ────────────────────────────
+\newcommand{\pT}{\ensuremath{p_{\mathrm{T}}}}
+\newcommand{\etal}{\ensuremath{|\eta|}}
+\newcommand{\Hgg}{\ensuremath{H\!\to\!\gamma\gamma}}
+\newcommand{\Zee}{\ensuremath{Z\!\to\!ee}}
+\newcommand{\RNine}{\ensuremath{R_{9}}}
+\newcommand{\hl}[1]{\textcolor{cmsaccent}{\textbf{#1}}}
+\newcommand{\gold}[1]{\textcolor{cmsgold}{\textbf{#1}}}
+\newcommand{\lead}[1]{\textcolor{leadblue}{\textbf{#1}}}
+\newcommand{\limit}[1]{\textcolor{limitcrimson}{\textbf{#1}}}
+\newcommand{\plotslide}[3][0.80]{%
+  \begin{center}
+    \includegraphics[width=#1\linewidth,height=0.74\textheight,keepaspectratio]{#2}\\[2pt]
+    {\tiny\color{lightgrey}#3}
+  \end{center}}
+
+% whiteframe: Metropolis is already white, so it is a plain frame
+\newenvironment{whiteframe}[1]{\begin{frame}{#1}}{\end{frame}}
+\newcommand{\whitecap}[1]{{\tiny\color{navydark}#1}}
+\newcommand{\TODO}[1]{\textcolor{cmsgold}{$\langle$\,TODO: #1\,$\rangle$}}
+
+% Part divider: Metropolis standout frame (dark background, large text)
+\newcommand{\partdivider}[2]{%
+  \begin{frame}[standout]
+    \ifx&#1&\else{\normalsize #1}\\[6pt]\fi
+    #2
+  \end{frame}}
+
+% ── Additions for this deck ──────────────────────────────────
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\fname}[1]{{\ttfamily\seqsplit{#1}}}
+\newcommand{\dead}[1]{\textcolor{cmsgold}{\textbf{#1}}}
+\newcommand{\src}[1]{\vfill{\tiny\color{lightgrey}#1}}
+\lstdefinestyle{dark}{basicstyle=\ttfamily\fontsize{6.2}{7.2}\selectfont\color{navydark},
+  backgroundcolor=\color{navymid}, frame=single, rulecolor=\color{cmsaccent}, framesep=3pt,
+  keywordstyle=\color{cmsaccent}, commentstyle=\color{lightgrey}\itshape, stringstyle=\color{cmsgold},
+  columns=fullflexible, keepspaces=true, showstringspaces=false, breaklines=true,
+  breakatwhitespace=false, xleftmargin=3pt, xrightmargin=3pt, aboveskip=2pt, belowskip=2pt,
+  upquote=true, literate={γ}{{$\gamma$}}1 {→}{{$\to$}}1}
+\lstset{style=dark}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\arrayrulecolor{cmsaccent}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\thead}[1]{\textcolor{cmsaccent}{\textbf{#1}}}
+\newcommand{\rowdead}{\rowcolor{navymid}}
+
+% ── Coloured diff listings and headed columns (slide "The fix") ──
+\lstdefinestyle{diff}{style=dark, backgroundcolor=\color{white},
+  moredelim=[is][\color{diffhunk}]{@@h}{h@@},
+  moredelim=[is][\color{diffdel}]{@@d}{d@@},
+  moredelim=[is][\color{diffadd}]{@@a}{a@@},
+  moredelim=[is][\color{cmsaccent}]{@@n}{n@@}}
+\newcommand{\colhead}[2]{\colorbox{#2}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\strut\color{white}\bfseries\footnotesize #1}}}
