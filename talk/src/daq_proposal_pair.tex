@@ -9,7 +9,7 @@
 \subtitle{The early hump (P02): default finder and a new two-network finder, side by side}
 \author{Santanu Mahata}
 \institute{For Onur and the LVR QC group}
-\date{8 December 2026}
+\date{9 December 2026}
 
 \begin{document}
 \maketitle
@@ -88,7 +88,8 @@
           "none", with times. Each already applies the label size rules: a hump at least \gold{0.06\,A} above the
           fitted background, the smaller at least \gold{0.25$\times$} the taller, at most \gold{0.9\,ms} apart.
     \item \lead{Vote}: the state with more votes wins; a 1--1 tie goes to the more confident network. The time is
-          the median of the agreeing networks (with two: their mean).
+          the median of the agreeing networks (with two: their mean); when those times spread by more than
+          0.02\,ms, the humps of the surer network.
     \item \lead{Flat-and-low test}: after a "two" vote, a hump that is both flat and low is dropped (next slide).
   \end{enumerate}
   \vspace{2pt}
@@ -142,7 +143,8 @@
     \item A hump was named only from confidence \gold{0.5}; 0.43 was "half seen". The 1--1 tie then went to
           merged, because a "two" vote weighs its weaker hump (0.52) and the merged vote 0.96.
     \item \hl{Fix}: both networks name a hump from confidence \gold{0.40}, set in the pair's specification file
-          (network files untouched; the model's own P0 keeps 0.5). Run 01179 is now \hl{two}, P02 15.619\,ms.
+          (network files untouched; the model's own P0 keeps 0.5). Run 01179 is now \hl{two}, P02 15.619\,ms
+          (15.641\,ms with the time fix below).
   \end{itemize}
   {\tiny
   \begin{tabularx}{\linewidth}{@{}lYrrrrr@{}}
@@ -183,6 +185,36 @@
     naming from 0.40 & before & 11 & 1,733 & 118 & 30 & merged\\
     height above the low point of the 0.5\,ms before, $\ge$0.05\,A & rejected & 11 & 1,718 & 117 & 30 & not run\\
     \rowdead a lone hump needs 0.5 & \hl{proposed} & 11 & \hl{1,733} & 118 & \hl{30} & \hl{none}\\\bottomrule
+  \end{tabularx}}
+\end{frame}
+
+% ---------------------------------------------------------------------------------------------------------------
+\begin{frame}{Two networks on two different humps: run 00621, 9\,V}
+  \begin{itemize}\scriptsize
+    \item Shot 0. Finder peak 0: 16.437\,ms. Both networks report one merged hump, but not the same hump. The pair
+          took their mean, \limit{15.983\,ms}, in the dip between the humps, where neither network saw a hump.
+  \end{itemize}
+  {\scriptsize
+  \begin{tabularx}{\linewidth}{@{}lYY@{}}
+    \toprule
+    \thead{network} & \thead{merged hump} & \thead{its other hump}\\\midrule
+    cr\_median\_s1 & 15.519\,ms, confidence 0.68 & 16.436\,ms, confidence 0.48, \limit{0.917\,ms} away: over the
+      0.9\,ms limit\\
+    all\_runs\_s1 & 16.446\,ms, confidence 0.77 & --\\\bottomrule
+  \end{tabularx}}
+  \vspace{4pt}
+  \begin{itemize}\scriptsize
+    \item \hl{Fix}: when the agreeing networks' times spread by more than \gold{0.02\,ms}, the pair reports the
+          humps of the \hl{surer} network (merged: its confidence; two: its weaker hump's), not their mean. Both
+          flags stay on. Run 00621 now gives \hl{16.446\,ms}, 0.009\,ms from the finder's peak 0.
+  \end{itemize}
+  {\tiny
+  \begin{tabularx}{\linewidth}{@{}lYrrrrr@{}}
+    \toprule
+    \thead{rule} & \thead{} & \thead{one-hump called two} & \thead{two-hump P02 right} & \thead{eye as picked}
+      & \thead{sure as picked} & \thead{run 00621}\\\midrule
+    mean of the two networks' times & before & 11 & 1,733 & 118 & 30 & 15.983\,ms\\
+    \rowdead the surer network's humps & \hl{proposed} & 11 & \hl{1,741} & 118 & 30 & \hl{16.446\,ms}\\\bottomrule
   \end{tabularx}}
 \end{frame}
 
@@ -235,8 +267,8 @@
     \toprule
     \thead{shots} & \thead{} & \thead{n} & \thead{finder right} & \thead{new right} & \thead{finder on P01}
       & \thead{new on P01} & \thead{new: no peak}\\\midrule
-    labelled (T1) & two-hump & 1,826 & 82.97\,\% & \hl{94.91\,\%} & \limit{214} & 58 & 5\\
-    labelled (T1) & one-hump & 558 & 93.91\,\% & \hl{96.06\,\%} & -- & -- & 6\\
+    labelled (T1) & two-hump & 1,826 & 82.97\,\% & \hl{95.35\,\%} & \limit{214} & 60 & 5\\
+    labelled (T1) & one-hump & 558 & 93.91\,\% & \hl{96.59\,\%} & -- & -- & 6\\
     my clear eye picks & two-hump & 101 & 83.17\,\% & \hl{95.05\,\%} & \limit{14} & 5 & 0\\
     my clear eye picks & one-hump & 27 & \hl{100.00\,\%} & 96.30\,\% & -- & -- & 0\\
     sure shots, 25--27 Nov & two-hump & 39 & 94.87\,\% & \hl{100.00\,\%} & 1 & 0 & 0\\
@@ -260,30 +292,30 @@
     \toprule
     \thead{Vin} & \thead{labelled shots} & \thead{n} & \thead{finder right} & \thead{new right}
       & \thead{finder on P01} & \thead{new on P01} & \thead{new: no peak}\\\midrule
-    9\,V & two-hump & 454 & 75.33\,\% & \hl{92.51\,\%} & \limit{91} & 18 & 3\\
+    9\,V & two-hump & 454 & 75.33\,\% & \hl{92.73\,\%} & \limit{91} & 19 & 3\\
     10\,V & two-hump & 324 & 89.51\,\% & \hl{91.36\,\%} & 28 & 22 & 2\\
-    11\,V & two-hump & 523 & 84.70\,\% & \hl{97.71\,\%} & \limit{49} & 8 & 0\\
-    12\,V & two-hump & 525 & 83.81\,\% & \hl{96.38\,\%} & \limit{46} & 10 & 0\\\midrule
-    9\,V & one-hump & 144 & \hl{98.61\,\%} & \limit{94.44\,\%} & -- & -- & 1\\
-    10\,V & one-hump & 268 & 91.04\,\% & \hl{95.15\,\%} & -- & -- & 5\\
+    11\,V & two-hump & 523 & 84.70\,\% & \hl{97.90\,\%} & \limit{49} & 8 & 0\\
+    12\,V & two-hump & 525 & 83.81\,\% & \hl{97.52\,\%} & \limit{46} & 11 & 0\\\midrule
+    9\,V & one-hump & 144 & \hl{98.61\,\%} & \limit{95.83\,\%} & -- & -- & 1\\
+    10\,V & one-hump & 268 & 91.04\,\% & \hl{95.52\,\%} & -- & -- & 5\\
     11\,V & one-hump & 73 & 94.52\,\% & \hl{98.63\,\%} & -- & -- & 0\\
     12\,V & one-hump & 73 & 94.52\,\% & \hl{100.00\,\%} & -- & -- & 0\\\bottomrule
   \end{tabularx}}
   \vspace{6pt}
   \begin{itemize}\small
     \item Two-hump shots: the new finder is right more often at every voltage; at 10\,V by 6 shots.
-    \item One-hump shots at 9\,V: the \limit{finder is better} (142 against 136 of 144).
+    \item One-hump shots at 9\,V: the \limit{finder is better} (142 against 138 of 144).
   \end{itemize}
 \end{frame}
 
 % ---------------------------------------------------------------------------------------------------------------
 \begin{frame}{Where the new finder is not better, stated plainly}
   \begin{itemize}\small
-    \item \limit{One-hump shots at 9\,V}: finder 98.61\,\%, new 94.44\,\% (7 elsewhere and 1 with no peak, of 144).
+    \item \limit{One-hump shots at 9\,V}: finder 98.61\,\%, new 95.83\,\% (5 elsewhere and 1 with no peak, of 144).
     \item \limit{My one-hump eye picks}: finder 27 of 27, new 26 of 27.
     \item \limit{No peak at all}: the new finder reports nothing on 5 two-hump and 6 one-hump labelled shots; the
           finder always reports a peak 0.
-    \item \limit{Still on P01}: the new finder sits on P01 on 58 of 1,826 two-hump shots (finder: 214); at 10\,V
+    \item \limit{Still on P01}: the new finder sits on P01 on 60 of 1,826 two-hump shots (finder: 214); at 10\,V
           on 22 (finder: 28).
     \item \limit{More review flags}: on the 60 eye-check shots of 25--27 November, 5 merged shots carry the review
           flag (15-network R3: 3), because one of two networks asking is already half.
@@ -331,7 +363,9 @@
     2 networks & none & 13 & 1,715 & 118 & 29 & 112\\
     2 networks & flat and low & 8 & 1,692 & 118 & 29 & 112\\
     2 networks & flat and low, naming from 0.40 & 11 & 1,711 & 118 & 30 & 110\\
-    \rowdead 2 networks & \hl{as above, a lone hump needs 0.5 (proposed)} & \hl{11} & 1,709 & 118 & 30 & 113\\\bottomrule
+    2 networks & as above, a lone hump needs 0.5 & 11 & 1,709 & 118 & 30 & 113\\
+    \rowdead 2 networks & \hl{as above, the surer network's time when the two spread (proposed)} & \hl{11} & 1,716
+      & 118 & 30 & 113\\\bottomrule
   \end{tabularx}}
   \vspace{4pt}
   {\scriptsize
@@ -443,7 +477,7 @@
 \end{whiteframe}
 
 \begin{whiteframe}{Finder peak 0 and new P02 differ: the operator is asked}
-  \plotslide[0.95]{daq_pair_gallery_flagged.png}{The three shots of the 60 in this group: runs 01171 (12\,V), 01179 (12\,V) and 01192 (10\,V). Run 01179: new P02 15.619\,ms, my pick 15.625\,ms, finder 15.597\,ms; 0.022\,ms apart, just over the 0.02\,ms tolerance.}
+  \plotslide[0.95]{daq_pair_gallery_flagged.png}{The three shots of the 60 in this group: runs 01171 (12\,V), 01179 (12\,V) and 01192 (10\,V). Run 01179: new P02 15.641\,ms, my pick 15.625\,ms, finder 15.597\,ms; 0.044\,ms apart, over the 0.02\,ms tolerance.}
 \end{whiteframe}
 
 \begin{whiteframe}{The new finder reports one merged hump}
@@ -459,7 +493,7 @@
       \begin{itemize}\scriptsize
         \item The tester's new finder, run itself on all \hl{2,562 benchmark shots}, gives exactly the counts I
               predicted from my study's cached answers.
-        \item \hl{144 tests} of the model and the operator window pass.
+        \item \hl{146 tests} of the model and the operator window pass.
         \item The window was run offscreen on a real run (00729).
         \item Timing on my laptop: 1.35--1.47\,s for a 20-shot review.
       \end{itemize}
