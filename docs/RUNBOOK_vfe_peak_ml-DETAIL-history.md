@@ -220,7 +220,7 @@ not change that. So no shards were generated at scale and no model was trained; 
 shape comes first. On the way I found that win-rule part 2 rests on a v5 shift that the real D hump does not follow
 at 9 V (gotchas): from the next training on, part 2 is reported against both v5 and the real T1 shifts.
 
-Steps 151–160 (2026-12-08 to 2026-12-10) put a new finder for the early humps into the LVR tester next to Onur's
+Steps 151–161 (2026-12-08 to 2026-12-10) put a new finder for the early humps into the LVR tester next to Onur's
 finder, which stays the default. I first wired v2.4-merged into a review after a live run (step 151), then replaced it
 by the 15-network ensemble `R3` (step 152) and added a test that merges a second hump only when it is both flat and
 low, after the size tests above the dip and curvature alone each lost real humps on the benchmark. `R3` was too slow
@@ -234,4 +234,6 @@ GitLab (step 155). Two merge requests went from my fork through lxplus: !2, the 
 !1, the review switched off (steps 156–157). A study of the finder-to-pair gap on all 11,704 shots set the review
 tolerance to 0.2 ms (step 158). I then redesigned !1's review so a flagged shot offers the two candidate peaks blind,
 numbered, for the operator to pick and confirm (step 160), amended !1 with it, and closed !1 until the ML part is
-final; the slides and mail of step 159 still show the review before that redesign.
+final. The local deck of step 159 then got the blind-pick frames and four histogram frames of the 20 new
+burn-in windows, each checked against !2's `burnin_A.yaml` (step 161); the Google Slides deck and the mail still
+show the review before the redesign.

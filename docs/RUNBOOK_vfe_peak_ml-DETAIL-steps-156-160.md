@@ -3,6 +3,7 @@
 **Main detail:** `RUNBOOK_vfe_peak_ml-DETAIL.md` — overview, steps index, changelog. Gotchas of these steps:
 `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-tester.md`.
 **Card:** `RUNBOOK_vfe_peak_ml.md` — step 160 is on it (full suite and the push route).
+**After this:** `RUNBOOK_vfe_peak_ml-DETAIL-steps-161.md` — the local deck brought to the blind pick (2026-12-10).
 
 Work of 2026-12-09 and 2026-12-10. Two merge requests on GitLab `opotok/lvr-tester`, both from my fork
 `smahata/lvr-tester`:
@@ -33,7 +34,8 @@ grep -E "^(SUB)?FAILED" ../vfe-peak-ml/scratch/2026-12-09_burnin_limits/mr_basel
 (`lvr_tester/ml/` with the pair specification and `peak_model.json`, `review_strip.py`, `plot_panel.py`, tests and
 the reference shots), plus a `peak_model` block in `configuration/bench.yaml` with `mode: "off"`, `path:
 lvr_tester/ml/peak_ensemble_pair.json`, `weights_dir: internal/peak_ensemble_pair`. `main_window.py` gets
-`_init_live_review()` (reads that block once, logs why the review is off); FINISHED opens the review;
+`_init_live_review()` (reads that block once; it logs why the review is off only when the mode is "shadow" and a
+file is missing, mode "off" is silent); FINISHED opens the review;
 `_finish_record` closes it. Left out: the runner flag, point ML, retraining and validation scripts, replay, R3. In
 mode `"off"` no model is loaded (gate in `live.load`); in `"shadow"` the model is asked only once the review opens.
 Provenance home paths in `peak_model.json` became repository-relative. The network files (10.5 MB each) are not in
@@ -116,10 +118,11 @@ cd talk/src && for pass in 1 2; do pdflatex -interaction=nonstopmode -output-dir
 pictures `talk/plots/mr_*.png` cropped from the limits PDF, the gap galleries and an offscreen window grab) is the
 local deck; my Google Slides deck carries the same text, edited with Find and replace in the browser pane. The mail
 text (limits MR first, slide link) was written in chat; nothing was sent from here. Both describe the review as it
-was before the blind pick of step 160: they need an update before !1 is reopened.
+was before the blind pick of step 160: the Google Slides deck and the mail need an update before !1 is reopened;
+the local deck was updated in step 161.
 
-**Expect (observed 2026-12-09):** 14 pages, both passes exit 0, one known overfull box on the title page; no
-assistant names or internal paths in the PDF text.
+**Expect (observed 2026-12-09):** 14 pages (18 after step 161), both passes exit 0, one known overfull box on the
+title page; no assistant names or internal paths in the PDF text.
 
 ---
 
@@ -156,5 +159,8 @@ runs; asked with no prediction 44 shots in 25 runs; no finder peak 0 1 shot. ML 
 shots; 0.05–0.2 ms (auto) 104; above 0.2 ms (asked) 172; median |ML − finder| 0.0019 ms, 95 % below 0.0122 ms. Commit
 `0a9cfcc` (author smahata, no trailers) on the fork with lease on `ee068cb`; !1 closed afterwards.
 
-**Not done:** the MR description, Google Slides, mail and the local deck still describe the review before the blind
-pick; the worktree `../lvr-tester-mr1-dev` is kept.
+**Not done:** the MR description, Google Slides and mail still describe the review before the blind pick (the local
+deck was updated in step 161); three comments in the !1 code (`configuration/bench.yaml:175`,
+`lvr_tester/ui/plot_panel.py:571` and `:1189`), the docstring of `_init_live_review` (`main_window.py:897-899`, "one
+log line says why") and the commit message (same words) still carry the earlier wording; the worktree
+`../lvr-tester-mr1-dev` is kept.

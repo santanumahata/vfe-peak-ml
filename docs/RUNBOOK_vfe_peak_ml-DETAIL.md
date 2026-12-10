@@ -133,10 +133,13 @@ The commands and the expected output of each step are in thirty-two files:
 - Steps 156–160, merge requests to the LVR tester: branches from GitLab main and the baseline failures, push through
   lxplus to my fork, !1 and !2, the 0.2 ms review tolerance, slides and mail, the blind-pick review redesign, !1
   amended and closed: `RUNBOOK_vfe_peak_ml-DETAIL-steps-156-160.md`
+- Step 161, the local two-MR deck after the blind pick: the !1 frames, four histogram frames of the 20 new
+  burn-in windows, a gallery of 54 candidate shots for the "Problem 2" frame:
+  `RUNBOOK_vfe_peak_ml-DETAIL-steps-161.md`
 
 The card, `RUNBOOK_vfe_peak_ml.md`, holds only steps 1, 70, 86, 87, 95 and 96, the chain that rebuilds and checks
 `v2.4-merged` (Conventions), and steps 153 and 160, the checks of today's tester candidate (the pair) and its merge
-request.
+request, and step 161, the deck's histograms and build.
 
 ## Conventions
 
@@ -151,12 +154,6 @@ which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`, m18 spice8 ones (step
 
 ## Changelog
 
-- 2026-12-01 — Steps 103–105 added (new detail file `…-steps-103-105.md`): three one-off diagnostics on the
-  P01 hump at 15.0 ms (`diagnostics/plot_label_background_on_bump_shots.py`, `test_background_pulses_rc.py`,
-  `test_hump_clock_lock.py`). The background is a sawtooth ripple at fixed scope times; on the T1 shots P01
-  stays at a fixed scope time at every voltage, 9 V included (not checked across burn-in; no rule uses it). I
-  read the hump as converter C: the rule labels stand and the background-subtracted next version is dropped.
-  Steps index: seventeen files. Nothing shipped or committed.
 - 2026-12-01 — Steps 106–109 added (new detail file `…-steps-106-109.md`): self-contained P0-model study figures
   (`writeup/make_p0_model_figures.py`, two local TikZ diagrams, 7/7 PNGs mirrored to `writeup/plots/` and
   `talk/plots/`), 12-page LaTeX report (`writeup/outputs/p0_model_report.pdf`), 16-slide Beamer talk
@@ -310,6 +307,13 @@ which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`, m18 spice8 ones (step
   records, MRs !2 (`f0ebb52`, open) and !1 (blind-pick review, `0a9cfcc`, closed until final), 0.2 ms review
   tolerance. Conventions +5, history paragraph; card gains steps 153 and 160. Oldest two active changelog lines
   (2026-12-01, steps 98 and 99–102) moved to archive.
+- 2026-12-10 — Step 161 added (new detail file `…-steps-161.md`): the local two-MR deck brought to the blind
+  pick (18 pages, was 14): !1 frames rewritten; four histogram frames of the 20 new burn-in windows (new
+  `scratch/2026-12-10_mr_deck/burnin_limit_histograms_for_deck.py`, stops unless every window equals `burnin_A.yaml`
+  of !2); gallery of 54 candidate shots for "Problem 2" (`peak0_example_shots_for_deck.py`, my four picks pending).
+  Steps index: thirty-five files. Gotchas +2 (PNG trim in bp, "one log line says why"); steps 156, 159 and 160
+  corrected (mode "off" is silent; the local deck is current); history sentence; card gains step 161. Oldest
+  active changelog line moved to archive.
 
 ## Changelog (archive)
 

@@ -3,10 +3,11 @@
 **Last updated:** 2026-12-10
 
 ## Now
-- Merge requests on GitLab `opotok/lvr-tester` (runbook steps 156–160, 2026-12-10): !2 "Post burn-in parameter limit
+- Merge requests on GitLab `opotok/lvr-tester` (runbook steps 156–161, 2026-12-10): !2 "Post burn-in parameter limit
   update for card A" (`f0ebb52`) open for Onur's review; !1 "Draft: ML model integration for the first peak"
   (`0a9cfcc`, the blind-pick review, switched off) closed by me until the ML part is final. The pair in the tester
-  finds P02 on 95.35 % of the T1 two-hump labels against the finder's 82.97 % (step 153).
+  finds P02 on 95.35 % of the T1 two-hump labels against the finder's 82.97 % (step 153). The local deck shows the
+  blind pick and the 20 new windows as histograms (18 pages); its page 7 waits for my four shots (step 161).
 - Open (2026-12-07): why P01 (converter C) does not move after burn-in while P02 (converter D) does. Paired
   scope-time shifts at 9 / 10 / 11 / 12 V: P01 `+0.008 / +0.021 / +0.019 / +0.024 ms` (control floor `0.024`), P02
   `−0.270 / −0.215 / −0.030 / −0.029 ms` (floor `0.027`), A1 `−0.540` to `−0.250`, B1 `−0.819` to `−0.609 ms`; the
@@ -133,10 +134,23 @@
     (`KillUserProcesses = yes`).
 22. Commit the study repo's remaining work (diagnostics, `talk/` and runbook files left untracked); the tester's v2.x
     code is committed on `ml-peak-shadow` (`eedd6a5`) and pushed to my private GitHub repository (2026-12-08).
-23. After I confirm with Onur that the ML integration goes ahead: update !1's description, the Google Slides deck, the
-    mail and `talk/src/two_merge_requests_lvr_tester.tex` to the blind-pick review (runbook step 160), then reopen !1.
+23. After I confirm with Onur that the ML integration goes ahead: update !1's description, the Google Slides deck and
+    the mail to the blind-pick review (runbook step 160; the local deck is done, step 161), then reopen !1.
 24. Ask Onur why tester version `8ce0f7e`, on which every `burnin_A` run since 2026-11-16 ran, is not on GitLab
     (runbook step 155).
+25. Pick four candidates from `scratch/2026-12-10_mr_deck/peak0_candidates.pdf` (C01–C54) for deck page 7, run
+    `peak0_example_shots_for_deck.py C.. C.. C.. C..`, fix its doubled "ML finder" legend entry (C04, both networks
+    give the same time), put `mr_problem2_shots.png` on page 7, rebuild and check (runbook step 161).
+26. In the !1 worktree reword the stale text (`configuration/bench.yaml:175`, `lvr_tester/ui/plot_panel.py:571` and
+    `:1189`, the `_init_live_review` docstring `main_window.py:897-899`, and the commit message: "one log line says
+    why" is wrong for mode "off"), amend and push through lxplus to the fork; each push only on my go (steps 157,
+    160, 161).
+27. Sub-chat for the ML merge request: the new model decides P01/P02 instead of only flagging; pick the 2–3 most
+    promising networks without a large run-time cost; rule: keep the finder's peak when an ML peak is close, else
+    take the nearest ML peak (my note of 2026-12-10).
+28. Sub-chat for the burn-in limits: how the `burnin_A` windows are decided, that only burn-in runs get them and
+    `incoming_A` keeps its own, and whether the windows can be optimised further (my note of 2026-12-10).
+29. Report for the collaborator on both pieces of work, after the two sub-chats.
 
 ## Blocked
 - Any further deliverable from the real-data chain — **waiting on:** sign-off of its four steps (dataset build and P0 rule, run split, training, peak readout), or a per-deliverable override as given for the 2026-11-11 PDF and the full write-up.
@@ -148,6 +162,9 @@
   `C13_C`, `C13_D`, `C13_A`, `C13_F` (LVR v5A), and the `bPOL12V` EN threshold and soft-start time.
 
 ## Done
+- 2026-12-10 — Local two-MR deck brought to the blind pick and given histograms of the 20 new burn-in windows —
+  18 pages, `talk/outputs/two_merge_requests_lvr_tester.pdf`; `scratch/2026-12-10_mr_deck/burnin_limit_histograms.log`
+  first line "all 20 recomputed windows equal MR !2's burnin_A.yaml" (runbook step 161).
 - 2026-12-10 — !1 redesigned (blind pick between the closest prediction and the finder's peak 0), amended and pushed
   through lxplus with a lease, then closed — commit `0a9cfcc` on `smahata/lvr-tester:mr1-ml-review-off`; full suite
   14 failed / 926 passed, same as main (`scratch/2026-12-09_mr_slides/mr1_redesign_full_suite_final.log`); GitLab API
@@ -227,9 +244,9 @@
 - 2026-11-15 — Replay folder of the 329 disputed shots in queue order (329 shot files, index starts at the queue's first shot), GUI self-test `replay OK` — `diagnostics/make_replay_run.py` options `--all-runs`, `--keep-order`, `idx` in `replay_index.csv` (commit c6bbdc5), `~/Documents/vfe_peak_ml/replay/crossfit_disputed`.
 - 2026-11-15 — Today's finder against the cross-fit network on all 2984 shots: 329 disputed shots (training runs 241, validation 85, failure 3), none one-sided, 100 of them above 0.04 ms — `diagnostics/crossfit_vs_finder.py` (commit c6bbdc5), `outputs/real/crossfit_vs_finder/shots.csv`, `review_queue.csv`, `summary.json` (local).
 - 2026-11-13 — Replay-folder builder committed without a default run; `--run` or `--test-type` must be given, refusals tried (exit 1) — `diagnostics/make_replay_run.py`, commit 7a709e1.
-- 2026-11-13 — Runbook steps 17–21 (P0 from the finder, synthetic merges, training, finder vs a chosen model, pooled replay), conventions for the merged-peak rule and the cut-valley generator, two gotchas — `docs/RUNBOOK_vfe_peak_ml.md`, `docs/RUNBOOK_vfe_peak_ml-DETAIL.md`, commit 4d3b144.
 
 ## Done (archive)
+- 2026-11-13 — Runbook steps 17–21 (P0 from the finder, synthetic merges, training, finder vs a chosen model, pooled replay), conventions for the merged-peak rule and the cut-valley generator, two gotchas — `docs/RUNBOOK_vfe_peak_ml.md`, `docs/RUNBOOK_vfe_peak_ml-DETAIL.md`, commit 4d3b144.
 - 2026-11-13 — Merge model against today's finder on the held-out shots, and one replay folder with all held-out `incoming_A` shots (`replay_index.csv` maps shot number to run); GUI self-test `replay OK`, window opened — `outputs/real/finder_vs_ml_merge/` (local), `diagnostics/finder_vs_ml.py` options (commit 86b15d4), `diagnostics/make_replay_run.py` options (commit 7a709e1).
 - 2026-11-13 — Two models trained, U-Net 32/4 seed 0: P0 relabel only and with synthetic merges; real validation stays real-only, synthetic validation scored separately — `outputs/real/p0finder/u32l4`, `outputs/real/merge/u32l4` (local), `src/train_real.py`, commit 86b15d4.
 - 2026-11-13 — Datasets built beside the old one: P0 from the finder's peak 0, then synthetic merged shots by cutting the valley between two card pulses (one peak under 0.3 A valley depth) — `src/relabel_p0_finder.py`, `src/make_merges.py`, commit 86b15d4; `data/real_shots_p0finder.npz`, `data/real_shots_merge.npz` (local).

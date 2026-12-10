@@ -177,3 +177,9 @@ verbatim, appended at the end (oldest first). Split out of the main detail on 20
   trainings stopped (30–50× slower than the laptop); nine trainings and exports on the laptop; scoring
   `diagnostics/score_background_input_retest.py`: no input beats `cr_median`. Steps index count corrected (sixteen
   files). One gotcha (slow interactive T4). Nothing shipped or committed.
+- 2026-12-01 — Steps 103–105 added (new detail file `…-steps-103-105.md`): three one-off diagnostics on the
+  P01 hump at 15.0 ms (`diagnostics/plot_label_background_on_bump_shots.py`, `test_background_pulses_rc.py`,
+  `test_hump_clock_lock.py`). The background is a sawtooth ripple at fixed scope times; on the T1 shots P01
+  stays at a fixed scope time at every voltage, 9 V included (not checked across burn-in; no rule uses it). I
+  read the hump as converter C: the rule labels stand and the background-subtracted next version is dropped.
+  Steps index: seventeen files. Nothing shipped or committed.

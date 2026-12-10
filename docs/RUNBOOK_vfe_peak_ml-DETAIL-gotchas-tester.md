@@ -146,3 +146,14 @@ merge requests go here; Google Docs / Slides ones go to `RUNBOOK_vfe_peak_ml-DET
   **Cause:** a shot with no finite A1 edge, so no bins before the edge.
   **Fix:** drop non-finite marks; fall back to the latest mark + 2 ms for the edge; use the whole shown stretch when
   nothing is before it.
+- **Symptom:** `\includegraphics[trim=548bp …,clip]` of a window screenshot shows the wrong strip (only the axis label
+  "time [ms]") (step 161).
+  **Cause:** pdflatex reads a PNG without a resolution tag as 0.75 bp per pixel, so a 1600 × 1000 px image is 1200 × 750
+  bp; the trim had been written in pixels.
+  **Fix:** write `trim` in bp = pixels × 0.75 (here `trim=411bp 97.5bp 13.5bp 450bp`), then look at the page.
+- **Symptom:** a slide and the !1 commit message say "one log line says why" the review is off, but nothing is logged
+  with the default mode (steps 160, 161).
+  **Cause:** `_init_live_review()` (`lvr_tester/ui/main_window.py`) returns False silently when the mode is not
+  "shadow"; it logs only a missing specification or network file.
+  **Fix:** the deck says "A missing file is written to the log; mode "off" is silent". The commit message and the
+  docstring still carry the old words (`TODO.md`).
