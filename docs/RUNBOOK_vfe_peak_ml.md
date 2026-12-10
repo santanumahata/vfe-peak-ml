@@ -1,7 +1,8 @@
 # VFE-board QC peak finding (ML) — Quick Reference
 
-**Detail:** `RUNBOOK_vfe_peak_ml-DETAIL.md` — overview, changelog and the file of every step; conventions in `RUNBOOK_vfe_peak_ml-DETAIL-conventions.md`, gotchas in `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md` (m18 spice8: `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-m18.md`).
-**This card:** only the chain that rebuilds and checks today's candidate, `v2.4-merged` (steps 1, 70, 86, 87, 95, 96). Every other step keeps its command in its stage file.
+**Read order:** `map/index.md` → this card → one section of the detail file a step names, only if still needed.
+**Detail:** `RUNBOOK_vfe_peak_ml-DETAIL.md` — overview, changelog and the file of every step; conventions in `RUNBOOK_vfe_peak_ml-DETAIL-conventions.md`, gotchas in `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md` (m18 spice8: `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-m18.md`; tester and merge requests: `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-tester.md`).
+**This card:** the chain that rebuilds and checks `v2.4-merged` (steps 1, 70, 86, 87, 95, 96), and the checks of today's tester candidate, the pair `cr_median_s1` + `all_runs_s1`, and its merge request (steps 153, 160). Every other step keeps its command in its stage file.
 **Expected output per step:** step 1 `RUNBOOK_vfe_peak_ml-DETAIL-steps-01-09.md`, step 70 `RUNBOOK_vfe_peak_ml-DETAIL-steps-68-74.md`, steps 86–87 `RUNBOOK_vfe_peak_ml-DETAIL-steps-86-93.md`, steps 95–96 `RUNBOOK_vfe_peak_ml-DETAIL-steps-94-98.md`.
 **Where it runs:** this machine, `$ENV` micromamba env, RTX 4070 GPU; every command from the repo root unless its block's first comment says otherwise.
 **Working copy:** `~/Documents/vfe_peak_ml/vfe-peak-ml` (clone + local data and outputs).
@@ -56,3 +57,21 @@ micromamba run -n $ENV python -u scripts/ml_retrain.py export $m8/shots.npz --ca
 micromamba run -n $ENV python -u diagnostics/validate_v24_hump_state.py > outputs/real/m11_v2_4/logs/a2_validate_v24.log 2>&1
 ```
 
+
+### 153. Test and score the tester pair on the 2,562-shot benchmark
+```bash
+# in ../lvr-tester-mlpm (branch ml-peak-ensemble), then from the repo root:
+micromamba run -n $ENV python -m pytest -q -p no:cacheprovider tests/test_ensemble.py tests/test_plot_panel.py tests/test_gui_ml_views.py tests/test_live.py tests/test_point_ml.py tests/test_peak_model.py > ../vfe-peak-ml/scratch/2026-12-08_tester_ensemble_r3/pytest_surer.log 2>&1
+micromamba run -n $ENV python scratch/2026-12-08_tester_ensemble_r3/score_tester_pair_on_benchmark.py ../lvr-tester-mlpm > scratch/2026-12-08_tester_ensemble_r3/score_tester_pair_surer.log 2>&1
+```
+Detail: `RUNBOOK_vfe_peak_ml-DETAIL-steps-151-155.md`, "### 153." — find it with grep -n, read that range only.
+
+### 160. Merge request !1: full suite against main's failures, then push through lxplus to my fork
+```bash
+# in ../lvr-tester-mr1-dev:
+QT_QPA_PLATFORM=offscreen micromamba run -n $ENV python -m pytest -q -p no:cacheprovider tests > ../vfe-peak-ml/scratch/2026-12-09_mr_slides/mr1_redesign_full_suite_final.log 2>&1
+grep -E "^(SUB)?FAILED" ../vfe-peak-ml/scratch/2026-12-09_mr_slides/mr1_redesign_full_suite_final.log | sed 's/ - .*//' | sort | diff ../vfe-peak-ml/scratch/2026-12-09_burnin_limits/mr_baseline_all_failed.txt - && echo "same failures as main"
+# push route (step 157): bundle origin/main..mr1-ml-review-off, md5 on both sides, then on lxplus:
+# git fetch -f ~/<bundle> mr1-ml-review-off:mr1-ml-review-off && git push --force-with-lease=mr1-ml-review-off:<old sha> fork mr1-ml-review-off
+```
+Detail: `RUNBOOK_vfe_peak_ml-DETAIL-steps-156-160.md`, "### 160." and "### 157." — find them with grep -n, read those ranges only.

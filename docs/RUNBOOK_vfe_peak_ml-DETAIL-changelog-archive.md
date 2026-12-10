@@ -166,3 +166,14 @@ verbatim, appended at the end (oldest first). Split out of the main detail on 20
   `ml_validate.py --shots-csv`, five tests; `v2.4-merged` exported with v2.3's weights; evaluation
   `diagnostics/validate_v24_hump_state.py`: 3 of 6 done criteria fail narrowly; `diagnostics/diagnose_v24_silent_losses.py`:
   the 25 unflagged losses are P0-network misses that v2.3 shares, not the read-out's tests. Nothing shipped.
+- 2026-12-01 — Step 98 added; detail file renamed `…-steps-94-97.md` → `…-steps-94-98.md`: the merged hump on the
+  plot panel (one magenta triangle; both network humps hollow on review shots) and in `ml/ml_peaks.csv` (10 hump
+  columns), one column builder `peak_model.hump_state_columns` shared with `ml_validate.py --shots-csv`, 10 new tests
+  (120 pass), smoke run `diagnostics/smoke_v24_merged_hump_display.py` on the 60 T4 eye-check shots. Nothing shipped
+  or committed.
+- 2026-12-01 — Steps 99–102 added (new detail file `…-steps-99-102.md`): `background_input` for the P0 input in the
+  tester (`peak_model.py`, `nets.py`, `export.py`, `ml_retrain.py train-p0 --background-input`), 8 new tests (128
+  pass); lxplus copy `lvr-tester_20261201` (35 files and the training data, md5, 55 tests pass on the T4); T4
+  trainings stopped (30–50× slower than the laptop); nine trainings and exports on the laptop; scoring
+  `diagnostics/score_background_input_retest.py`: no input beats `cr_median`. Steps index count corrected (sixteen
+  files). One gotcha (slow interactive T4). Nothing shipped or committed.

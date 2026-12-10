@@ -1,6 +1,6 @@
 # VFE-board QC peak finding (ML) — Runbook (detail)
 
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-10
 **Card:** `RUNBOOK_vfe_peak_ml.md` — commands only.
 **Where it runs:** this machine, `$ENV` micromamba env, NVIDIA RTX 4070 Laptop GPU (8 GB).
 Every command runs from the repository root (`python -m src...` imports the repo's packages).
@@ -30,7 +30,7 @@ paragraphs go there.
 
 ## Steps
 
-The commands and the expected output of each step are in thirty-one files:
+The commands and the expected output of each step are in thirty-two files:
 
 - Steps 1–9, archive, dataset, training, report: `RUNBOOK_vfe_peak_ml-DETAIL-steps-01-09.md`
 - Steps 10–16, tester, finder comparison, replay, limits: `RUNBOOK_vfe_peak_ml-DETAIL-steps-10-16.md`
@@ -124,9 +124,19 @@ The commands and the expected output of each step are in thirty-one files:
   scores (fails both parts of the win rule), the error anatomy (C/D gap of the synthetic data, card B unconfident at
   11–12 V), and the no-zoom ablation with its scores (B2 back, A2 lost; fails as well):
   `RUNBOOK_vfe_peak_ml-DETAIL-steps-146-149.md`
+- Step 150, m17 ensemble `R3` (15 networks) on a random 20 % of the T1 labelled shots: label against ensemble state,
+  peak-time residuals and a gallery of 12 shots: `RUNBOOK_vfe_peak_ml-DETAIL-steps-150.md`
+- Steps 151–155, the new finder inside the tester: live review with v2.4, the ensemble `R3` and the flat-and-low
+  test, the pair `cr_median_s1` + `all_runs_s1` (naming 0.40, lone hump 0.5, surer-network time), finder-vs-pair
+  galleries, all-runs PDF and DAQ deck, burn-in timing limits for card A from all EOS records:
+  `RUNBOOK_vfe_peak_ml-DETAIL-steps-151-155.md`
+- Steps 156–160, merge requests to the LVR tester: branches from GitLab main and the baseline failures, push through
+  lxplus to my fork, !1 and !2, the 0.2 ms review tolerance, slides and mail, the blind-pick review redesign, !1
+  amended and closed: `RUNBOOK_vfe_peak_ml-DETAIL-steps-156-160.md`
 
-The card, `RUNBOOK_vfe_peak_ml.md`, holds only steps 1, 70, 86, 87, 95 and 96: the chain that rebuilds and checks
-today's candidate, `v2.4-merged` (Conventions).
+The card, `RUNBOOK_vfe_peak_ml.md`, holds only steps 1, 70, 86, 87, 95 and 96, the chain that rebuilds and checks
+`v2.4-merged` (Conventions), and steps 153 and 160, the checks of today's tester candidate (the pair) and its merge
+request.
 
 ## Conventions
 
@@ -135,22 +145,12 @@ In `RUNBOOK_vfe_peak_ml-DETAIL-conventions.md`; new conventions go there.
 ## Gotchas
 
 In `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md`; new gotchas go there, except Google Docs / `gdocs` / Docs API ones,
-which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`, and m18 spice8 ones (steps 143 on), which go to
-`RUNBOOK_vfe_peak_ml-DETAIL-gotchas-m18.md`.
+which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`, m18 spice8 ones (steps 143 on), which go to
+`RUNBOOK_vfe_peak_ml-DETAIL-gotchas-m18.md`, and those of the finder in the tester and the merge requests (steps
+151 on), which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-tester.md`.
 
 ## Changelog
 
-- 2026-12-01 — Step 98 added; detail file renamed `…-steps-94-97.md` → `…-steps-94-98.md`: the merged hump on the
-  plot panel (one magenta triangle; both network humps hollow on review shots) and in `ml/ml_peaks.csv` (10 hump
-  columns), one column builder `peak_model.hump_state_columns` shared with `ml_validate.py --shots-csv`, 10 new tests
-  (120 pass), smoke run `diagnostics/smoke_v24_merged_hump_display.py` on the 60 T4 eye-check shots. Nothing shipped
-  or committed.
-- 2026-12-01 — Steps 99–102 added (new detail file `…-steps-99-102.md`): `background_input` for the P0 input in the
-  tester (`peak_model.py`, `nets.py`, `export.py`, `ml_retrain.py train-p0 --background-input`), 8 new tests (128
-  pass); lxplus copy `lvr-tester_20261201` (35 files and the training data, md5, 55 tests pass on the T4); T4
-  trainings stopped (30–50× slower than the laptop); nine trainings and exports on the laptop; scoring
-  `diagnostics/score_background_input_retest.py`: no input beats `cr_median`. Steps index count corrected (sixteen
-  files). One gotcha (slow interactive T4). Nothing shipped or committed.
 - 2026-12-01 — Steps 103–105 added (new detail file `…-steps-103-105.md`): three one-off diagnostics on the
   P01 hump at 15.0 ms (`diagnostics/plot_label_background_on_bump_shots.py`, `test_background_pulses_rc.py`,
   `test_hump_clock_lock.py`). The background is a sawtooth ripple at fixed scope times; on the T1 shots P01
@@ -298,6 +298,18 @@ which go to `RUNBOOK_vfe_peak_ml-DETAIL-gotchas-gdocs.md`, and m18 spice8 ones (
   2 is reported against both v5 and the real T1 shifts. The GPU job for that training is written on lxplus
   (`run_train_v7.sh`, `train_v7.sub`), not submitted. Oldest active changelog line (2026-12-01, steps 94–97) moved to
   archive.
+- 2026-12-07 — Step 150 added (new detail file `…-steps-150.md`): the step-124 ensemble `R3` (15 networks) on a random
+  20 % of the T1 shots (478 of 2,392, seed 0), new `diagnostics/m17_ensemble_random20.py`. Two-hump labels called two
+  341 of 364 (93.7 %), one-hump labels called two 2 of 112 (1.8 %), peak-time medians within +0.0005 ms of the label
+  (MAD 0.0014–0.0020 ms); figures `summary.png` and `gallery.png` in `outputs/real/m17_burnin_rc/phase1/random20/`.
+  Steps index: thirty-two files. The oldest active changelog line is not moved to the archive in this entry.
+- 2026-12-10 — Steps 151–160 added (new detail files `…-steps-151-155.md`, `…-steps-156-160.md`; new gotchas file
+  `…-gotchas-tester.md`, 32 entries, plus 3 Google Slides entries in `…-gotchas-gdocs.md`): the new finder in the
+  tester (v2.4 review, ensemble `R3` with flat-and-low, the pair `cr_median_s1` + `all_runs_s1` at 95.35 % against the
+  finder's 82.97 % on T1 two-hump P02), DAQ deck commits `0513709` and `4470045`, card-A burn-in windows from all EOS
+  records, MRs !2 (`f0ebb52`, open) and !1 (blind-pick review, `0a9cfcc`, closed until final), 0.2 ms review
+  tolerance. Conventions +5, history paragraph; card gains steps 153 and 160. Oldest two active changelog lines
+  (2026-12-01, steps 98 and 99–102) moved to archive.
 
 ## Changelog (archive)
 

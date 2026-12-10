@@ -398,3 +398,23 @@
 - **Scoring an m18 model (2026-12-04, steps 147–148).** A model copied from EOS is checked by md5 on both sides, then
   scored with `diagnostics/m18_score.py`, `m18_c2d2_audit.py` and `m18_error_anatomy.py` under the same tag; the
   anatomy must reproduce the scored shares before its numbers are read. The win rule stays as fixed in step 145.
+- **The finder stays default in the tester (2026-12-08 to 12-10, steps 151–160).** The new finder never changes the
+  finder's results, P0 rows or verdicts, and CONFIRM is never locked; it is switched by `bench.yaml`
+  `peak_model.mode` (`"off"` loads nothing; `"shadow"` asks the model only once the review opens at FINISHED), and a
+  missing or altered network file (sha256 checked) gives finder only with one log line. Network files stay outside
+  git (`internal/peak_ensemble_pair/`); the specification with their sha256 is in the repository. The code stays
+  Windows-safe (the bench PC runs Windows).
+- **The review rule (2026-12-10, step 160).** Predictions are every hump either network names; the finder's peak 0
+  within 0.2 ms of one of them is answered automatically; otherwise the operator picks blind between the closest
+  prediction and the finder's peak 0, or "None of these". The answer is recorded in `review.csv` only.
+- **Rules are measured before they are chosen (steps 152–153).** A change to the hump rules is first scored on the
+  2,562-shot benchmark (T1 labels, my eye picks, sure T4 shots) and the shots it changes are drawn; it goes into the
+  tester only after that, and the tester is then re-scored end to end with its own `PeakEnsemble`.
+- **Merge requests (2026-12-09, steps 156–157).** One commit per merge request, authored smahata
+  <santanu.mahata@cern.ch>, no trailers, cut from GitLab main; judged by "no new test failure against main". Branches
+  go by git bundle (md5 on both sides) to the lxplus clone and are pushed to my fork `smahata/lvr-tester` with a lease,
+  after my go; never to `origin`. A change to an open MR is an amend of its one commit, not a new MR. Work branches
+  before an MR go only to my private GitHub repository `santanumahata/lvr-tester`.
+- **Limits (2026-12-09, steps 155–156).** Proposed windows come from Onur's stock rule on all runs in his EOS results
+  folder, with p0.5 / p99.5 edges; burn-in effects are judged within one tester version; plots use a linear y axis;
+  the limits MR changes only `burnin_A` values (card A after burn-in), not the derivation code.

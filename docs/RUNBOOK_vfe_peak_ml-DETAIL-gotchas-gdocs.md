@@ -84,3 +84,18 @@ Split out of `RUNBOOK_vfe_peak_ml-DETAIL-gotchas.md` on 2026-12-03 (size gate); 
   **Cause:** Docs API write quota per minute; a batch is one atomic `batchUpdate`, so a rejected call writes nothing.
   **Fix:** wait a minute, re-read the doc JSON and confirm the target index still holds the old image before rerunning
   an index-based batch; a blind rerun after a success would delete the new card.
+- **Symptom:** Google Slides "Find and replace" from the browser pane types the text but replaces nothing; or the
+  regex box stays unticked (steps 157, 159).
+  **Cause:** the "Replace all" button was clicked by coordinate, or element refs were stale after the dialog was
+  reopened; the regex ref pointed at the label text, not the box.
+  **Fix:** re-find fresh refs after each reopen and click "Replace all" by ref; tick the regex box by coordinate and
+  check with a zoom; keep each browser batch to at most 25 actions; after each replace, fetch
+  `/presentation/d/<id>/export/txt` in the deck tab and check the text.
+- **Symptom:** pictures cannot be put into Google Slides from the browser pane: clipboard write `NotAllowedError`, no
+  paste event, and a local server (`127.0.0.1:8765`) cannot be fetched from the deck tab (step 159).
+  **Cause:** the pane denies clipboard write and the Slides page blocks local connections.
+  **Fix:** none in the pane; hand the PNGs to me to drop in, or build the deck locally in Beamer.
+- **Symptom:** edits made from the browser pane show as an anonymous editor; the deck link opens for editing without
+  sign-in (step 159).
+  **Cause:** the pane is not signed in to Google, and the deck is shared with edit access by link.
+  **Fix:** set sharing to Viewer or Commenter and send a `/view` link.
